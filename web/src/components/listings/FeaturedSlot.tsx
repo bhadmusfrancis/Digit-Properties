@@ -31,7 +31,7 @@ type ListingPayload = {
   area?: number;
   amenities?: string[];
   images?: { url: string }[];
-  videos?: { url: string; public_id?: string }[];
+  videos?: { url: string; public_id?: string; thumbnail?: string }[];
   createdBy?: { name?: string; role?: string; isVerifiedAccount?: boolean };
 };
 

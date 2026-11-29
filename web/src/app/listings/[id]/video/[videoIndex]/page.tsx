@@ -3,13 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
-import { canViewListingOnSite, isListingPendingApprovalHidden } from '@/lib/listing-access';
+import { canViewListingOnSite } from '@/lib/listing-access';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ListingWatchVideo } from '@/components/listings/ListingWatchVideo';
 import { ListingMediaDownloadButton } from '@/components/listings/ListingMediaDownloadButton';
-import { ListingTemporarilyUnavailable } from '@/components/listings/ListingTemporarilyUnavailable';
 import { dbConnect } from '@/lib/db';
-import { USER_ROLES } from '@/lib/constants';
+import { LISTING_STATUS, USER_ROLES } from '@/lib/constants';
 import { getListingPublicPath } from '@/lib/listing-path';
 import { resolveListingPublicSegment } from '@/lib/resolve-listing';
 import { siteOrigin } from '@/lib/site-metadata';
@@ -46,22 +45,13 @@ export async function generateMetadata({
     } catch {
       return {};
     }
-    if (resolved.gone) return {};
-    const { listing, publicSegment } = resolved;
-    if (!listing || !publicSegment) return {};
-
-    if (
-      isListingPendingApprovalHidden({
-        status: listing.status,
-        createdBy: listing.createdBy,
-        session,
-      })
-    ) {
-      return {
-        title: 'Temporarily unavailable',
-        robots: { index: false, follow: true },
-      };
+    if (resolved.gone) notFound();
+    const { listing, publicSegment, shouldRedirect, redirectTo } = resolved;
+    if (shouldRedirect && redirectTo) {
+      permanentRedirect(`${redirectTo}/video/${videoIndex + 1}`);
     }
+    if (!listing || !publicSegment) notFound();
+
     if (
       !canViewListingOnSite({
         status: listing.status,
@@ -69,7 +59,7 @@ export async function generateMetadata({
         session,
       })
     ) {
-      return {};
+      notFound();
     }
 
     const galleryVideos = collectListingGalleryVideos(
@@ -96,8 +86,9 @@ export async function generateMetadata({
     const seo = seoItems[videoIndex];
     if (!seo) return {};
 
-    const canonical = `${siteOrigin()}${seo.watchPagePath}`;
+    const listingCanonical = `${siteOrigin()}${listingPath}`;
     const isIndexable =
+      listing.status === LISTING_STATUS.ACTIVE &&
       id.trim() === publicSegment &&
       isListingIndexable({
         images: (listing as { images?: { url?: string }[] }).images,
@@ -108,13 +99,13 @@ export async function generateMetadata({
     return {
       title: `${seo.name} | Digit Properties`,
       description,
-      alternates: { canonical },
+      alternates: { canonical: listingCanonical },
       robots: isIndexable ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
         type: 'video.other',
         title: seo.name,
         description,
-        url: canonical,
+        url: listingCanonical,
         siteName: 'Digit Properties',
         videos: [
           {
@@ -161,22 +152,6 @@ export default async function ListingVideoWatchPage({
   }
 
   const listingPath = getListingPublicPath({ _id: String(listingPre._id), slug: publicSegment });
-
-  if (
-    isListingPendingApprovalHidden({
-      status: listingPre.status,
-      createdBy: listingPre.createdBy,
-      session,
-    })
-  ) {
-    return (
-      <ListingTemporarilyUnavailable
-        title={listingPre.title}
-        state={listingPre.location?.state}
-        city={listingPre.location?.city}
-      />
-    );
-  }
 
   if (
     !canViewListingOnSite({
@@ -229,7 +204,7 @@ export default async function ListingVideoWatchPage({
             description: seo.description,
             thumbnailUrl: seo.thumbnailUrl,
             contentUrl: seo.contentUrl,
-            embedUrl: seo.watchPagePath,
+            embedUrl: listingPath,
             uploadDate: seo.uploadDate,
           }),
         ]}
@@ -244,7 +219,7 @@ export default async function ListingVideoWatchPage({
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">{seo.name}</h1>
           {locationLabel.trim() ? <p className="mt-1 text-gray-600">{locationLabel}</p> : null}
         </header>
-        <ListingWatchVideo src={video.url} public_id={video.public_id} title={seo.name} />
+        <ListingWatchVideo src={video.url} public_id={video.public_id} thumbnail={video.thumbnail} title={seo.name} />
         <div className="mt-4">
           <ListingMediaDownloadButton
             url={video.url}

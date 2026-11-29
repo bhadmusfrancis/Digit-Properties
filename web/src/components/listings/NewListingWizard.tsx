@@ -18,7 +18,7 @@ import { generateListingTitle } from '@/lib/listing-title';
 import { generateListingDescriptionHtml } from '@/lib/listing-description';
 import { mergeUniqueLists, normalizeList } from '@/lib/listing-amenities';
 import { formatListingLocationDisplay } from '@/lib/listing-location';
-import { getCloudinaryVideoThumbnailUrl } from '@/lib/listing-default-image';
+import { getListingVideoThumbnailUrl } from '@/lib/listing-default-image';
 import {
   countPlannedMediaUploads,
   fileLooksLikeVideo,
@@ -227,7 +227,7 @@ export function NewListingWizard() {
   const stepRef = useRef(step);
   stepRef.current = step;
   const [images, setImages] = useState<{ url: string; public_id: string }[]>([]);
-  const [videos, setVideos] = useState<{ url: string; public_id: string }[]>([]);
+  const [videos, setVideos] = useState<{ url: string; public_id: string; thumbnail?: string }[]>([]);
   const [uploadUi, setUploadUi] = useState<UploadUiState>({ status: 'idle' });
   const uploadAbortRef = useRef<AbortController | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -261,7 +261,7 @@ export function NewListingWizard() {
     file: File,
     attemptIndex: number,
     attemptTotal: number
-  ): Promise<{ url: string; public_id: string; type: 'image' | 'video' } | null> {
+  ): Promise<{ url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null> {
     const ac = uploadAbortRef.current;
     if (!ac) return null;
     setUploadUi({
@@ -513,7 +513,7 @@ export function NewListingWizard() {
     let ir = imgRoom;
     let vr = vidRoom;
     const newImgs: { url: string; public_id: string }[] = [];
-    const newVids: { url: string; public_id: string }[] = [];
+    const newVids: { url: string; public_id: string; thumbnail?: string }[] = [];
     let attempt = 0;
     try {
       for (let i = 0; i < files.length; i++) {
@@ -521,7 +521,7 @@ export function NewListingWizard() {
         const expectVideo = fileLooksLikeVideo(file);
         if (expectVideo) {
           if (vr <= 0) continue;
-          let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+          let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
           try {
             up = await runUploadWithProgress(file, attempt, batchTotal);
           } catch {
@@ -530,7 +530,7 @@ export function NewListingWizard() {
           attempt++;
           if (!up) continue;
           if (up.type === 'video') {
-            newVids.push({ url: up.url, public_id: up.public_id });
+            newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
             vr -= 1;
           } else if (up.type === 'image' && ir > 0) {
             newImgs.push({ url: up.url, public_id: up.public_id });
@@ -538,7 +538,7 @@ export function NewListingWizard() {
           }
         } else {
           if (ir <= 0) continue;
-          let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+          let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
           try {
             up = await runUploadWithProgress(file, attempt, batchTotal);
           } catch {
@@ -550,7 +550,7 @@ export function NewListingWizard() {
             newImgs.push({ url: up.url, public_id: up.public_id });
             ir -= 1;
           } else if (up.type === 'video' && vr > 0) {
-            newVids.push({ url: up.url, public_id: up.public_id });
+            newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
             vr -= 1;
           }
         }
@@ -594,12 +594,12 @@ export function NewListingWizard() {
     }
     beginUploadBatch();
     let vr = vidRoom;
-    const newVids: { url: string; public_id: string }[] = [];
+    const newVids: { url: string; public_id: string; thumbnail?: string }[] = [];
     let attempt = 0;
     try {
       for (let i = 0; i < files.length && vr > 0; i++) {
         const file = files[i];
-        let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+        let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
         try {
           up = await runUploadWithProgress(file, attempt, batchTotal);
         } catch {
@@ -607,7 +607,7 @@ export function NewListingWizard() {
         }
         attempt++;
         if (up?.type === 'video') {
-          newVids.push({ url: up.url, public_id: up.public_id });
+          newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
           vr -= 1;
         }
       }
@@ -628,7 +628,7 @@ export function NewListingWizard() {
     try {
       try {
         const up = await runUploadWithProgress(file, 0, 1);
-        if (up?.type === 'video') setVideos((prev) => [...prev, { url: up.url, public_id: up.public_id }]);
+        if (up?.type === 'video') setVideos((prev) => [...prev, { url: up.url, public_id: up.public_id, thumbnail: up.posterUrl }]);
       } catch {
         /* aborted */
       }
@@ -1405,7 +1405,7 @@ export function NewListingWizard() {
                     <div key={vid.public_id} className="relative">
                       <video
                         src={vid.url}
-                        poster={getCloudinaryVideoThumbnailUrl(vid) ?? undefined}
+                        poster={getListingVideoThumbnailUrl(vid) ?? undefined}
                         muted
                         playsInline
                         preload="metadata"

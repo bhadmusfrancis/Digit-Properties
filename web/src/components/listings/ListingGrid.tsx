@@ -27,7 +27,7 @@ export interface Listing {
   bathrooms: number;
   toilets?: number;
   images?: { url: string }[];
-  videos?: { url: string; public_id?: string }[];
+  videos?: { url: string; public_id?: string; thumbnail?: string }[];
   isBoosted?: boolean;
   soldAt?: string | Date;
   rentedAt?: string | Date;

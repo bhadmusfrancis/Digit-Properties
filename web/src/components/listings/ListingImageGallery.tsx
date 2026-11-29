@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
-import { getCloudinaryVideoThumbnailUrl } from '@/lib/listing-default-image';
+import { getListingVideoThumbnailUrl } from '@/lib/listing-default-image';
 import {
   buildListingMediaDownloadFilename,
   downloadListingMedia,
@@ -171,6 +171,7 @@ function ListingGalleryVideo({
         poster={poster}
         preload="metadata"
         playsInline
+        controls={playing}
         className={`h-full w-full ${objectClass}`}
       />
       <button
@@ -374,7 +375,7 @@ export function ListingImageGallery({
             <ListingGalleryVideo
               videoRef={inlineVideoRef}
               src={current.url}
-              poster={getCloudinaryVideoThumbnailUrl(current) ?? undefined}
+              poster={getListingVideoThumbnailUrl(current) ?? undefined}
               className="h-full w-full"
             />
           </div>
@@ -550,7 +551,7 @@ export function ListingImageGallery({
                   <ListingGalleryVideo
                     videoRef={fullscreenVideoRef}
                     src={current.url}
-                    poster={getCloudinaryVideoThumbnailUrl(current) ?? undefined}
+                    poster={getListingVideoThumbnailUrl(current) ?? undefined}
                     className="h-full w-full"
                     size="lg"
                     objectFit="contain"

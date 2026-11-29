@@ -15,7 +15,7 @@ import { generateListingTitle } from '@/lib/listing-title';
 import { generateListingDescriptionHtml } from '@/lib/listing-description';
 import { formatListingLocationDisplay } from '@/lib/listing-location';
 import { mergeUniqueLists, normalizeList } from '@/lib/listing-amenities';
-import { getCloudinaryVideoThumbnailUrl } from '@/lib/listing-default-image';
+import { getListingVideoThumbnailUrl } from '@/lib/listing-default-image';
 import {
   countPlannedMediaUploads,
   fileLooksLikeVideo,
@@ -92,14 +92,14 @@ type FormData = z.infer<typeof schema>;
 export type ListingFormRef = {
   getValues: () => FormData;
   getImages: () => { url: string; public_id: string }[];
-  getVideos: () => { url: string; public_id: string }[];
+  getVideos: () => { url: string; public_id: string; thumbnail?: string }[];
 };
 
 export type ListingFormProps = {
   editId?: string;
   editInitial?: Partial<FormData> & {
     images?: { url: string; public_id: string }[];
-    videos?: { url: string; public_id: string }[];
+    videos?: { url: string; public_id: string; thumbnail?: string }[];
     coordinates?: { lat: number; lng: number };
     /** @deprecated use propertyTypes */
     propertyType?: string;
@@ -130,7 +130,7 @@ export function ListingForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [images, setImages] = useState<{ url: string; public_id: string }[]>(editInitial?.images ?? []);
-  const [videos, setVideos] = useState<{ url: string; public_id: string }[]>(editInitial?.videos ?? []);
+  const [videos, setVideos] = useState<{ url: string; public_id: string; thumbnail?: string }[]>(editInitial?.videos ?? []);
   const [uploadUi, setUploadUi] = useState<UploadUiState>({ status: 'idle' });
   const uploadAbortRef = useRef<AbortController | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -161,7 +161,7 @@ export function ListingForm({
     file: File,
     attemptIndex: number,
     attemptTotal: number
-  ): Promise<{ url: string; public_id: string; type: 'image' | 'video' } | null> {
+  ): Promise<{ url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null> {
     const ac = uploadAbortRef.current;
     if (!ac) return null;
     setUploadUi({
@@ -399,7 +399,7 @@ export function ListingForm({
     let ir = imgRoom;
     let vr = vidRoom;
     const newImgs: { url: string; public_id: string }[] = [];
-    const newVids: { url: string; public_id: string }[] = [];
+    const newVids: { url: string; public_id: string; thumbnail?: string }[] = [];
     let attempt = 0;
     try {
       for (let i = 0; i < files.length; i++) {
@@ -407,7 +407,7 @@ export function ListingForm({
         const expectVideo = fileLooksLikeVideo(file);
         if (expectVideo) {
           if (vr <= 0) continue;
-          let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+          let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
           try {
             up = await runUploadWithProgress(file, attempt, batchTotal);
           } catch {
@@ -416,7 +416,7 @@ export function ListingForm({
           attempt++;
           if (!up) continue;
           if (up.type === 'video') {
-            newVids.push({ url: up.url, public_id: up.public_id });
+            newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
             vr -= 1;
           } else if (up.type === 'image' && ir > 0) {
             newImgs.push({ url: up.url, public_id: up.public_id });
@@ -424,7 +424,7 @@ export function ListingForm({
           }
         } else {
           if (ir <= 0) continue;
-          let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+          let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
           try {
             up = await runUploadWithProgress(file, attempt, batchTotal);
           } catch {
@@ -436,7 +436,7 @@ export function ListingForm({
             newImgs.push({ url: up.url, public_id: up.public_id });
             ir -= 1;
           } else if (up.type === 'video' && vr > 0) {
-            newVids.push({ url: up.url, public_id: up.public_id });
+            newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
             vr -= 1;
           }
         }
@@ -480,12 +480,12 @@ export function ListingForm({
     }
     beginUploadBatch();
     let vr = vidRoom;
-    const newVids: { url: string; public_id: string }[] = [];
+    const newVids: { url: string; public_id: string; thumbnail?: string }[] = [];
     let attempt = 0;
     try {
       for (let i = 0; i < files.length && vr > 0; i++) {
         const file = files[i];
-        let up: { url: string; public_id: string; type: 'image' | 'video' } | null = null;
+        let up: { url: string; public_id: string; type: 'image' | 'video'; posterUrl?: string } | null = null;
         try {
           up = await runUploadWithProgress(file, attempt, batchTotal);
         } catch {
@@ -493,7 +493,7 @@ export function ListingForm({
         }
         attempt++;
         if (up?.type === 'video') {
-          newVids.push({ url: up.url, public_id: up.public_id });
+          newVids.push({ url: up.url, public_id: up.public_id, thumbnail: up.posterUrl });
           vr -= 1;
         }
       }
@@ -514,7 +514,7 @@ export function ListingForm({
     try {
       try {
         const up = await runUploadWithProgress(file, 0, 1);
-        if (up?.type === 'video') setVideos((prev) => [...prev, { url: up.url, public_id: up.public_id }]);
+        if (up?.type === 'video') setVideos((prev) => [...prev, { url: up.url, public_id: up.public_id, thumbnail: up.posterUrl }]);
       } catch {
         /* aborted */
       }
@@ -1002,7 +1002,7 @@ export function ListingForm({
                 <div className="relative h-20 w-20">
                   <video
                     src={vid.url}
-                    poster={getCloudinaryVideoThumbnailUrl(vid) ?? undefined}
+                    poster={getListingVideoThumbnailUrl(vid) ?? undefined}
                     muted
                     playsInline
                     preload="metadata"
