@@ -26,7 +26,7 @@ export interface IListing {
   area?: number;
   amenities: string[];
   images: { public_id: string; url: string }[];
-  videos?: { public_id: string; url: string }[];
+  videos?: { public_id: string; url: string; thumbnail?: string }[];
   tags: string[];
   status: (typeof LISTING_STATUS)[keyof typeof LISTING_STATUS];
   createdBy: mongoose.Types.ObjectId;
@@ -121,6 +121,7 @@ const ListingSchema = new Schema<IListing>(
       {
         public_id: String,
         url: String,
+        thumbnail: String,
       },
     ],
     tags: [{ type: String }],
