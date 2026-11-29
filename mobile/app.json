@@ -61,7 +61,7 @@
     },
     "android": {
       "package": "com.digitproperties.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0d9488"
