@@ -179,6 +179,7 @@ export async function GET(
         return {
           url: typeof o.url === 'string' ? o.url : '',
           public_id: o.public_id != null ? String(o.public_id) : undefined,
+          thumbnail: o.thumbnail != null ? String(o.thumbnail) : undefined,
         };
       });
       return {

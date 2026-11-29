@@ -341,6 +341,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         return {
           url: typeof o.url === 'string' ? o.url : '',
           public_id: o.public_id != null ? String(o.public_id) : undefined,
+          thumbnail: o.thumbnail != null ? String(o.thumbnail) : undefined,
         };
       });
       return {
@@ -422,6 +423,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       .map((v) => ({
         url: typeof v?.url === 'string' ? normalizeVideoContentUrl(v.url) : '',
         public_id: v?.public_id != null ? String(v.public_id) : undefined,
+        thumbnail: (v as { thumbnail?: unknown })?.thumbnail != null ? String((v as { thumbnail?: unknown }).thumbnail) : undefined,
         type: 'video' as const,
       }))
       .filter((v) => v.url);
@@ -443,7 +445,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     const hasGalleryVideos = videos.length + videosFromImages.length > 0;
     const hasAnyGalleryMedia = hasGalleryStills || hasGalleryVideos;
 
-    let galleryMedia: Array<{ url: string; public_id?: string; type: 'image' | 'video' }>;
+    let galleryMedia: Array<{ url: string; public_id?: string; thumbnail?: string; type: 'image' | 'video' }>;
     if (!hasAnyGalleryMedia) {
       galleryMedia = [
         {
