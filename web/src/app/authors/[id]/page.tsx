@@ -34,10 +34,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const title = role ? `${name} · ${role.replace(/_/g, ' ')}` : name;
     const baseUrl = siteOrigin();
     const canonical = `${baseUrl}/authors/${id}`;
+    const listingCount = await Listing.countDocuments({
+      createdBy: new mongoose.Types.ObjectId(id),
+      status: LISTING_STATUS.ACTIVE,
+    });
     return {
       title,
       description: `View ${name}'s property listings on Digit Properties.`,
       alternates: { canonical },
+      robots: listingCount > 0 ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
         type: 'profile',
         title: `${name} | Digit Properties`,
@@ -167,7 +172,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ id: str
                 bathrooms: number;
                 toilets?: number;
                 images?: { url: string }[];
-                videos?: { url: string; public_id?: string }[];
+                videos?: { url: string; public_id?: string; thumbnail?: string }[];
               };
               const listingId = String(l._id);
               return (

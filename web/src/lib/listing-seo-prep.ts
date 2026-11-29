@@ -15,13 +15,14 @@ import { prepareWhatsAppListingDescription } from '@/lib/whatsapp-listing-parser
 export const WHATSAPP_CHAT_IMPORT_TAG = 'whatsapp-chat-import';
 export const WHATSAPP_IMPORT_TAG = 'whatsapp-import';
 
-export type ListingMediaRecord = { url: string; public_id: string };
+export type ListingMediaRecord = { url: string; public_id: string; thumbnail?: string };
 
-function toMediaRecord(item: { url?: string; public_id?: string }): ListingMediaRecord | null {
+function toMediaRecord(item: { url?: string; public_id?: string; thumbnail?: string }): ListingMediaRecord | null {
   const url = typeof item?.url === 'string' ? item.url.trim() : '';
   const public_id = typeof item?.public_id === 'string' ? item.public_id.trim() : '';
   if (!url || !public_id) return null;
-  return { url, public_id };
+  const thumbnail = typeof item?.thumbnail === 'string' ? item.thumbnail.trim() : '';
+  return thumbnail ? { url, public_id, thumbnail } : { url, public_id };
 }
 
 /**
@@ -30,7 +31,7 @@ function toMediaRecord(item: { url?: string; public_id?: string }): ListingMedia
  */
 export function normalizeListingMediaForSeo(
   rawImages: { url?: string; public_id?: string }[] | undefined,
-  rawVideos: { url?: string; public_id?: string }[] | undefined
+  rawVideos: { url?: string; public_id?: string; thumbnail?: string }[] | undefined
 ): { images: ListingMediaRecord[]; videos: ListingMediaRecord[] } {
   const images: ListingMediaRecord[] = [];
   const videos: ListingMediaRecord[] = [];

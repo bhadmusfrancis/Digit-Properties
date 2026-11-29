@@ -112,10 +112,11 @@ export async function GET(
           public_id: img?.public_id ?? '',
         })).filter((img: { url: string }) => img.url)
       : [];
-    const videos = Array.isArray((listing as { videos?: { url?: string; public_id?: string }[] }).videos)
-      ? (listing as { videos: { url?: string; public_id?: string }[] }).videos.map((v) => ({
+    const videos = Array.isArray((listing as { videos?: { url?: string; public_id?: string; thumbnail?: string }[] }).videos)
+      ? (listing as { videos: { url?: string; public_id?: string; thumbnail?: string }[] }).videos.map((v) => ({
           url: v?.url ?? '',
           public_id: v?.public_id ?? '',
+          thumbnail: v?.thumbnail ?? undefined,
         })).filter((v) => v.url || v.public_id)
       : [];
     const { createdBy, ...listingRest } = listing as typeof listing & { createdBy?: unknown };
@@ -227,9 +228,10 @@ export async function PATCH(
           ? Array.isArray(parsed.data.videos)
             ? parsed.data.videos
             : []
-          : (listing.videos ?? []).map((v: { url?: string; public_id?: string }) => ({
+          : (listing.videos ?? []).map((v: { url?: string; public_id?: string; thumbnail?: string }) => ({
               url: v?.url ?? '',
               public_id: v?.public_id ?? '',
+              thumbnail: v?.thumbnail ?? undefined,
             }));
       const { images, videos } = normalizeListingMediaForSeo(rawImages, rawVideos);
       if (images.length > limits.maxImages) {

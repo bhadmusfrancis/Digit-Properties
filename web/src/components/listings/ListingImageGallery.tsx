@@ -13,7 +13,7 @@ import { listingImageProps } from '@/lib/next-image';
 import { ListingMarketStatusSticker } from '@/components/listings/ListingMarketStatusSticker';
 import { SponsoredLabel } from '@/components/ui/SponsoredLabel';
 
-type MediaItem = { url: string; public_id?: string; type?: 'image' | 'video' };
+type MediaItem = { url: string; public_id?: string; thumbnail?: string; type?: 'image' | 'video' };
 
 function galleryMediaAltText(
   title: string,

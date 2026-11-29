@@ -1,5 +1,5 @@
 import {
-  getCloudinaryVideoThumbnailUrl,
+  getListingVideoThumbnailUrl,
   isVideoUrl,
   type ListingVideoRef,
 } from '@/lib/listing-default-image';
@@ -8,6 +8,7 @@ import { siteOrigin } from '@/lib/site-metadata';
 export type ListingGalleryVideo = {
   url: string;
   public_id?: string;
+  thumbnail?: string;
 };
 
 /** Collect playable videos from listing `videos` and legacy video URLs stored in `images`. */
@@ -22,7 +23,7 @@ export function collectListingGalleryVideos(
     const key = item.url.trim();
     if (!key || seen.has(key)) return;
     seen.add(key);
-    out.push({ url: key, public_id: item.public_id });
+    out.push({ url: key, public_id: item.public_id, thumbnail: item.thumbnail });
   };
 
   for (const v of videos ?? []) {
@@ -31,6 +32,7 @@ export function collectListingGalleryVideos(
     push({
       url,
       public_id: v.public_id != null ? String(v.public_id) : undefined,
+      thumbnail: typeof (v as { thumbnail?: string }).thumbnail === 'string' ? (v as { thumbnail?: string }).thumbnail : undefined,
     });
   }
 
@@ -107,7 +109,7 @@ export function buildListingVideoSeoItems(input: ListingVideoSeoInput): ListingV
   return input.videos.map((video, index) => {
     const contentUrl = normalizeVideoContentUrl(video.url);
     const thumb =
-      getCloudinaryVideoThumbnailUrl(video) ??
+      getListingVideoThumbnailUrl(video) ??
       `${origin}/images/default-listing/apartment.svg`;
     const suffix = input.videos.length > 1 ? ` (${index + 1})` : '';
     const watchPagePath = getListingVideoWatchPath(pagePath, index);
