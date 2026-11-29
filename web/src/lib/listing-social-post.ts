@@ -181,8 +181,43 @@ export function listingToShareFields(listing: Parameters<typeof listingDocToShar
   return listingDocToShareFields(listing);
 }
 
-/** Insert a Cloudinary transformation so Twitter downloads a reasonably sized JPEG. */
+/** Replace an imagedelivery.net variant segment with a sized flexible variant. */
+function withCfImageVariant(url: string, variant: string): string {
+  return url.replace(/(\/[^/?#]+)([?#].*)?$/, (_m, _last, suffix) => `/${variant}${suffix ?? ''}`);
+}
+
+function r2PublicHost(): string {
+  const base = (process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || '').trim();
+  if (!base) return '';
+  try {
+    return new URL(base).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/** R2-hosted image on our domain → /cdn-cgi/image transform (JPEG for social compat). */
+function withR2ImageTransform(url: string, opts: string): string {
+  const host = r2PublicHost();
+  if (!host || !url.includes(host)) return url;
+  if (!/\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i.test(url.split('?')[0])) return url;
+  try {
+    const u = new URL(url);
+    const key = u.pathname.replace(/^\/+/, '');
+    return `${u.origin}/cdn-cgi/image/${opts},format=jpeg/${key}${u.search}`;
+  } catch {
+    return url;
+  }
+}
+
+/** Right-sized JPEG-ish image for Twitter — Cloudflare Images variant, R2 transform, or legacy Cloudinary. */
 export function withCloudinaryTwitterImage(url: string): string {
+  if (url.includes('imagedelivery.net')) {
+    return withCfImageVariant(url, 'w=1600,fit=scale-down');
+  }
+  if (url.includes(r2PublicHost())) {
+    return withR2ImageTransform(url, 'w=1600,fit=scale-down');
+  }
   if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return url;
   if (/\/image\/upload\/[^/]*w_\d+/.test(url)) return url;
   return url.replace('/image/upload/', '/image/upload/w_1600,c_limit,q_auto:good,f_jpg/');
@@ -190,6 +225,18 @@ export function withCloudinaryTwitterImage(url: string): string {
 
 /** JPEG within Instagram feed limits; `square` retries when Meta rejects the aspect ratio. */
 export function withCloudinaryInstagramImage(url: string, crop: 'limit' | 'square' = 'limit'): string {
+  if (url.includes('imagedelivery.net')) {
+    return withCfImageVariant(
+      url,
+      crop === 'square' ? 'w=1080,h=1080,fit=cover' : 'w=1080,h=1350,fit=scale-down'
+    );
+  }
+  if (url.includes(r2PublicHost())) {
+    return withR2ImageTransform(
+      url,
+      crop === 'square' ? 'w=1080,h=1080,fit=cover' : 'w=1080,h=1350,fit=scale-down'
+    );
+  }
   if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return url;
   const transform =
     crop === 'square'

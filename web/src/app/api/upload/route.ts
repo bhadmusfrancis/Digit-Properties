@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/get-session';
-import cloudinary from '@/lib/cloudinary';
 import { USER_ROLES } from '@/lib/constants';
 import { classifyListingUploadFile } from '@/lib/listing-media-accept';
+import { uploadListingMedia } from '@/lib/cf-media';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB, SEO-friendly
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 
-/** Large videos need time to stream from the host to Cloudinary (Vercel caps this by plan). */
+/** Large videos need time to stream from the host to Cloudflare R2 (Vercel caps this by plan). */
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
@@ -54,35 +54,20 @@ export async function POST(req: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const resourceType: 'image' | 'video' = isVideo ? 'video' : 'image';
 
-    const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
-      const options: {
-        folder: string;
-        resource_type: 'image' | 'video';
-        transformation?: Array<{ width: number; crop: string; quality: string }>;
-      } = {
-        folder,
-        resource_type: resourceType,
-      };
-      if (kind === 'image') {
-        options.transformation = [{ width: 1920, crop: 'limit', quality: 'auto' }];
-      }
-      const uploadStream = cloudinary.uploader.upload_stream(
-        options,
-        (err, res) => {
-          if (err) reject(err);
-          else if (res) resolve({ secure_url: res.secure_url!, public_id: res.public_id! });
-          else reject(new Error('Upload failed'));
-        }
-      );
-      uploadStream.end(buffer);
+    const result = await uploadListingMedia({
+      buffer,
+      fileName: file.name || `upload.${isVideo ? 'mp4' : 'jpg'}`,
+      contentType: file.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
+      kind,
+      folder,
     });
 
     return NextResponse.json({
-      url: result.secure_url,
+      url: result.url,
       public_id: result.public_id,
-      type: resourceType,
+      type: kind,
+      thumbnail: result.thumbnail,
     });
   } catch (e) {
     console.error(e);

@@ -1,11 +1,11 @@
 import OpenAI from 'openai';
-import cloudinary from '@/lib/cloudinary';
+import { uploadCfImage } from '@/lib/cf-media';
 import { formatListingLocationDisplay } from '@/lib/listing-location';
 import { formatListingTypeLabel, formatPropertyTypeLabel } from '@/lib/constants';
 
 /**
  * Generate a listing photo for Facebook/Instagram when the listing has no downloadable media.
- * Uploads to Cloudinary and returns the secure URL (caller may attach to the listing).
+ * Uploads to Cloudflare Images and returns the delivery URL (caller may attach to the listing).
  */
 export async function generateListingSocialImage(listing: {
   title?: string;
@@ -41,11 +41,11 @@ export async function generateListingSocialImage(listing: {
     const base64 = result.data?.[0]?.b64_json;
     if (!base64) return undefined;
 
-    const upload = await cloudinary.uploader.upload(`data:image/png;base64,${base64}`, {
-      folder: 'listings/social-generated',
-      resource_type: 'image',
-    });
-    return upload.secure_url;
+    const upload = await uploadCfImage(
+      { base64, contentType: 'image/png' },
+      { folder: 'listings/social-generated' }
+    );
+    return upload.url;
   } catch (e) {
     console.warn('[listing-social-image]', (e as Error).message);
     return undefined;

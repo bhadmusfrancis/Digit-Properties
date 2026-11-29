@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { TrendImageLicense } from '@/lib/trends/images';
+import type { TrendImageLicense } from '@/models/Trend';
 
 export type TrendImageAttributionFields = {
   imageCredit: string;
@@ -42,6 +42,10 @@ const AI_ATTR: TrendImageAttributionFields = {
   imageLicense: 'ai_generated',
   imageRightsConfirmed: true,
 };
+
+function needsRightsAttestation(license: TrendImageLicense | ''): boolean {
+  return license === 'uploaded' || license === 'licensed_third_party' || license === 'source_editorial';
+}
 
 /** Single image upload to Cloudinary (folder: trends). Use for trend post featured image. */
 export function TrendImageUpload({
@@ -132,16 +136,19 @@ export function TrendImageUpload({
     }
   }
 
-  const isCloudinary = imageUrl.includes('res.cloudinary.com');
+  const isManagedMedia =
+    imageUrl.includes('res.cloudinary.com') || imageUrl.includes('imagedelivery.net');
   const busy = disabled || uploading || generating;
-  const needsRights =
-    attribution.imageLicense === 'uploaded' || attribution.imageLicense === 'licensed_third_party';
+  const needsManualCredit =
+    Boolean(imageUrl) && attribution.imageLicense === 'uploaded' && !attribution.imageCredit.trim();
+  const showRights = Boolean(imageUrl) && needsRightsAttestation(attribution.imageLicense);
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">Featured image (Cloudinary)</label>
+      <label className="block text-sm font-medium text-gray-700">Featured image</label>
       <p className="text-xs text-gray-500">
-        Upload an image or auto-generate one from the trend post content. Always add a photo credit for uploads.
+        Use AI generation or Unsplash/licensed uploads only. Do not scrape or rehost third-party news
+        photos — attribution alone is not a copyright license.
       </p>
       {imageUrl ? (
         <div className="flex flex-wrap items-start gap-4">
@@ -178,8 +185,10 @@ export function TrendImageUpload({
               </>
             )}
           </div>
-          {!isCloudinary && imageUrl && (
-            <p className="text-xs text-amber-700">This URL is not from Cloudinary. For uniform media, upload a new image above.</p>
+          {!isManagedMedia && imageUrl && (
+            <p className="text-xs text-amber-700">
+              This URL is not from our media store. For uniform media, upload a new image above.
+            </p>
           )}
         </div>
       ) : (
@@ -222,8 +231,11 @@ export function TrendImageUpload({
               disabled={disabled}
               required
               className="input mt-1 w-full"
-              placeholder="e.g. Photo by Jane Doe on Unsplash · or Image via World Bank Nigeria"
+              placeholder="e.g. Photo by Jane Doe on Unsplash · or Licensed from …"
             />
+            {needsManualCredit ? (
+              <p className="mt-1 text-xs text-amber-700">Add a credit line before publishing uploaded images.</p>
+            ) : null}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Source name</label>
@@ -233,7 +245,7 @@ export function TrendImageUpload({
               onChange={(e) => onAttributionChange({ ...attribution, imageSourceName: e.target.value })}
               disabled={disabled}
               className="input mt-1 w-full"
-              placeholder="Unsplash, World Bank, Digit Properties…"
+              placeholder="Unsplash, Digit Properties, rights holder…"
             />
           </div>
           <div>
@@ -244,48 +256,51 @@ export function TrendImageUpload({
               onChange={(e) => onAttributionChange({ ...attribution, imageSourceUrl: e.target.value })}
               disabled={disabled}
               className="input mt-1 w-full"
-              placeholder="https://…"
+              placeholder="https://unsplash.com/photos/… or license page"
             />
           </div>
           <div className="sm:col-span-2">
             <label className="block text-sm font-medium text-gray-700">License type *</label>
             <select
               value={attribution.imageLicense}
-              onChange={(e) =>
+              onChange={(e) => {
+                const next = e.target.value as TrendImageLicense | '';
                 onAttributionChange({
                   ...attribution,
-                  imageLicense: e.target.value as TrendImageLicense | '',
-                  imageRightsConfirmed:
-                    e.target.value === 'uploaded' || e.target.value === 'licensed_third_party'
-                      ? attribution.imageRightsConfirmed
-                      : true,
-                })
-              }
+                  imageLicense: next,
+                  imageRightsConfirmed: needsRightsAttestation(next)
+                    ? attribution.imageRightsConfirmed
+                    : true,
+                });
+              }}
               disabled={disabled}
-              required
               className="input mt-1 w-full max-w-md"
+              required
             >
-              <option value="">Select license…</option>
-              <option value="unsplash">Unsplash</option>
-              <option value="ai_generated">AI-generated</option>
-              <option value="uploaded">Uploaded (owned/licensed)</option>
-              <option value="licensed_third_party">Licensed third-party</option>
-              <option value="source_editorial">Legacy source editorial</option>
+              <option value="">Not set</option>
+              <option value="ai_generated">AI-generated (original)</option>
+              <option value="unsplash">Unsplash License</option>
+              <option value="uploaded">Uploaded (owned / licensed)</option>
+              <option value="licensed_third_party">Licensed third-party (permission required)</option>
+              {attribution.imageLicense === 'source_editorial' ? (
+                <option value="source_editorial">Legacy third-party (migrate if possible)</option>
+              ) : null}
             </select>
           </div>
-          {needsRights ? (
+          {showRights ? (
             <label className="sm:col-span-2 flex items-start gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
                 className="mt-1"
                 checked={attribution.imageRightsConfirmed}
+                disabled={disabled}
                 onChange={(e) =>
                   onAttributionChange({ ...attribution, imageRightsConfirmed: e.target.checked })
                 }
-                disabled={disabled}
               />
               <span>
-                I confirm Digit Properties owns or has a license/permission to publish this image.
+                I confirm Digit Properties owns this image, has a written license/permission to publish
+                it, or it is otherwise cleared for our use. Scraped news/OG photos are not allowed.
               </span>
             </label>
           ) : null}

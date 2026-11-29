@@ -1,13 +1,24 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/get-session';
-import cloudinary from '@/lib/cloudinary';
 import { USER_ROLES } from '@/lib/constants';
 import { classifyListingUploadParts } from '@/lib/listing-media-accept';
+import {
+  cfImagesConfigured,
+  createCfImageDirectUpload,
+  createR2PresignedPut,
+  r2Configured,
+  r2KeyFor,
+  storeImagesInR2,
+} from '@/lib/cf-media';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
-/** Returns a short-lived Cloudinary upload signature (browser uploads go straight to Cloudinary). */
+/**
+ * Issues a one-time upload target so the browser uploads straight to
+ * Cloudflare: Images direct-creator-upload URL for images, R2 presigned PUT
+ * for videos. Keeps auth + size checks server-side without proxying the body.
+ */
 export async function POST(req: Request) {
   try {
     const session = await getSession(req);
@@ -59,29 +70,35 @@ export async function POST(req: Request) {
       );
     }
 
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    const apiKey = process.env.CLOUDINARY_API_KEY;
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    if (!apiSecret || !apiKey || !cloudName) {
-      console.error('Cloudinary env not configured');
-      return NextResponse.json({ error: 'Upload not configured' }, { status: 500 });
+    const imageViaR2 = kind === 'image' && storeImagesInR2();
+    if (kind === 'image' && !imageViaR2) {
+      if (!cfImagesConfigured()) {
+        console.error('Cloudflare Images env not configured');
+        return NextResponse.json({ error: 'Upload not configured' }, { status: 500 });
+      }
+      const up = await createCfImageDirectUpload({ folder, fileName });
+      return NextResponse.json({
+        provider: 'cloudflare',
+        resourceType: 'image',
+        uploadURL: up.uploadURL,
+        id: up.id,
+        deliveryUrl: up.deliveryUrl,
+      });
     }
 
-    const timestamp = Math.round(Date.now() / 1000);
-    const paramsToSign: Record<string, string | number> = {
-      timestamp,
-      folder,
-    };
-
-    const signature = cloudinary.utils.api_sign_request(paramsToSign, apiSecret);
-
+    if (!r2Configured()) {
+      console.error('Cloudflare R2 env not configured');
+      return NextResponse.json({ error: 'Upload not configured' }, { status: 500 });
+    }
+    const key = r2KeyFor(folder, fileName);
+    const up = await createR2PresignedPut({ key, contentType: mimeType });
     return NextResponse.json({
-      cloudName,
-      apiKey,
-      timestamp,
-      signature,
-      folder,
+      provider: 'cloudflare',
       resourceType: kind,
+      method: 'PUT',
+      uploadURL: up.uploadURL,
+      publicUrl: up.publicUrl,
+      key: up.key,
     });
   } catch (e) {
     console.error(e);

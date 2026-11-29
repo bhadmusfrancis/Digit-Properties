@@ -15,9 +15,12 @@ export async function POST(req: Request) {
     if (!imageUrl || !imageUrl.startsWith('http')) {
       return NextResponse.json({ error: 'Valid image URL required from camera capture.' }, { status: 400 });
     }
-    // Only allow URLs from our Cloudinary (upload flow), not arbitrary links
+    // Only allow URLs from our media uploads (Cloudflare Images or legacy Cloudinary), not arbitrary links
+    const cfHash = (process.env.NEXT_PUBLIC_CF_IMAGES_ACCOUNT_HASH || '').trim();
     const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const allowed = cloudName && imageUrl.includes('cloudinary.com') && imageUrl.includes(cloudName);
+    const allowed =
+      (cfHash && imageUrl.includes('imagedelivery.net') && imageUrl.includes(`/${cfHash}/`)) ||
+      (cloudName && imageUrl.includes('cloudinary.com') && imageUrl.includes(cloudName));
     if (!allowed) {
       return NextResponse.json({ error: 'Image must be from verification upload.' }, { status: 400 });
     }

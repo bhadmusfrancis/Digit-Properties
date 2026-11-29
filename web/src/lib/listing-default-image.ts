@@ -95,7 +95,18 @@ export function getCloudinaryVideoThumbnailUrl(
   return `https://${CLOUDINARY_HOST}/${cloud}/video/upload/so_0,f_jpg,q_auto,c_limit,w_1920/${publicId}`;
 }
 
-export type ListingVideoRef = { url?: string; public_id?: string };
+export type ListingVideoRef = { url?: string; public_id?: string; thumbnail?: string };
+
+/**
+ * Poster/thumbnail for a listing video: explicit `thumbnail` (R2-hosted videos,
+ * generated at upload time) wins; otherwise derive a Cloudinary `so_0` frame
+ * for legacy assets.
+ */
+export function getListingVideoThumbnailUrl(video: ListingVideoRef): string | null {
+  const thumb = typeof video.thumbnail === 'string' ? video.thumbnail.trim() : '';
+  if (thumb) return thumb;
+  return getCloudinaryVideoThumbnailUrl(video);
+}
 
 /** Cloudinary first-frame JPG/WebP derived from a video (not playable video delivery). */
 export function isCloudinaryVideoFrameThumbnailUrl(url: string): boolean {
@@ -199,7 +210,7 @@ export function getListingDisplayImage(
       .map((i) => ({ url: i.url }))
       .find((i) => i.url && isVideoUrl(i.url));
   if (firstVid) {
-    const thumb = getCloudinaryVideoThumbnailUrl(firstVid);
+    const thumb = getListingVideoThumbnailUrl(firstVid);
     if (thumb) return thumb;
   }
   return getDefaultListingImageUrl(propertyType);
@@ -218,7 +229,7 @@ export function getListingImagesForDisplay(
   if (list.length > 0) return list;
   const firstVid = videos?.find((v) => v?.url?.trim() || v?.public_id?.trim());
   if (firstVid) {
-    const thumb = getCloudinaryVideoThumbnailUrl(firstVid);
+    const thumb = getListingVideoThumbnailUrl(firstVid);
     if (thumb) {
       return [
         {

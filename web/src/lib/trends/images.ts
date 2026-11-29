@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import cloudinary from '@/lib/cloudinary';
+import { uploadCfImage } from '@/lib/cf-media';
 import type { TrendCategory } from '@/lib/trends/sources';
 import type { ResearchSnippet } from '@/lib/trends/research';
 import {
@@ -86,12 +86,8 @@ function isUsableImageUrl(url?: string): url is string {
 
 async function uploadRemote(url: string): Promise<string | undefined> {
   try {
-    const upload = await cloudinary.uploader.upload(url, {
-      folder: 'trends',
-      resource_type: 'image',
-      timeout: 20_000,
-    });
-    return upload.secure_url;
+    const upload = await uploadCfImage({ url }, { folder: 'trends' });
+    return upload.url;
   } catch {
     return undefined;
   }
@@ -100,13 +96,17 @@ async function uploadRemote(url: string): Promise<string | undefined> {
 async function visionFriendlyUrl(url: string): Promise<string> {
   if (!/\.avif(\?|$)/i.test(url) && !/[?&]format=avif\b/i.test(url)) return url;
   try {
-    const upload = await cloudinary.uploader.upload(url, {
-      folder: 'trends/cue-refs',
-      format: 'jpg',
-      resource_type: 'image',
-      timeout: 20_000,
-    });
-    return upload.secure_url;
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) return url;
+    const sharp = (await import('sharp')).default;
+    const jpeg = await sharp(Buffer.from(await res.arrayBuffer()), { failOn: 'none' })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    const upload = await uploadCfImage(
+      { buffer: jpeg, contentType: 'image/jpeg', fileName: 'cue-ref.jpg' },
+      { folder: 'trends/cue-refs' }
+    );
+    return upload.url;
   } catch {
     return url;
   }
@@ -179,11 +179,11 @@ async function generateEditorialImage(input: {
     });
     const base64 = result.data?.[0]?.b64_json;
     if (!base64) return undefined;
-    const upload = await cloudinary.uploader.upload(`data:image/png;base64,${base64}`, {
-      folder: 'trends',
-      resource_type: 'image',
-    });
-    return upload.secure_url;
+    const upload = await uploadCfImage(
+      { base64, contentType: 'image/png' },
+      { folder: 'trends' }
+    );
+    return upload.url;
   } catch (e) {
     console.warn('[trends/images] generate failed', (e as Error).message);
     return undefined;

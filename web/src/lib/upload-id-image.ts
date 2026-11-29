@@ -1,9 +1,9 @@
-import cloudinary from '@/lib/cloudinary';
+import { downscaleListingImage, uploadCfImage } from '@/lib/cf-media';
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
-/** Upload a single ID image (File/Blob) to Cloudinary verification folder. Returns secure_url. */
+/** Upload a single ID image (File/Blob) to Cloudflare Images verification folder. Returns delivery URL. */
 export async function uploadIdImage(file: File | Blob): Promise<string> {
   const f = file as File;
   const type = f.type ?? (file as Blob).type ?? '';
@@ -15,19 +15,14 @@ export async function uploadIdImage(file: File | Blob): Promise<string> {
     throw new Error('ID image max 10MB.');
   }
   const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  return new Promise((resolve, reject) => {
-    cloudinary.uploader.upload_stream(
-      {
-        folder: 'verification',
-        resource_type: 'image',
-        transformation: [{ width: 1920, crop: 'limit', quality: 'auto' }],
-      },
-      (err, res) => {
-        if (err) reject(err);
-        else if (res?.secure_url) resolve(res.secure_url);
-        else reject(new Error('Upload failed'));
-      }
-    ).end(buffer);
-  });
+  const scaled = await downscaleListingImage(Buffer.from(bytes));
+  const up = await uploadCfImage(
+    {
+      buffer: scaled.buffer,
+      contentType: scaled.contentType || type,
+      fileName: f.name || 'id-image.jpg',
+    },
+    { folder: 'verification' }
+  );
+  return up.url;
 }

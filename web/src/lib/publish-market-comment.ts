@@ -4,8 +4,8 @@ import { postCommentOnInstagramMedia } from '@/lib/instagram-page-post';
 import { replyToTweet } from '@/lib/twitter-page-post';
 import { listingPublicUrl, type SocialPostResult } from '@/lib/listing-social-post';
 import {
-  getCloudinaryVideoThumbnailUrl,
   getDefaultListingImageUrl,
+  getListingVideoThumbnailUrl,
   isVideoUrl,
 } from '@/lib/listing-default-image';
 import { siteOrigin } from '@/lib/site-metadata';
@@ -54,46 +54,111 @@ function fetchWrapped(base: string, transform: string, remoteUrl: string): strin
   return `${base}/image/fetch/w_1200,c_limit/${transform}/f_jpg,q_auto/${encodeURIComponent(remoteUrl)}`;
 }
 
+/** SVG banner matching the old Cloudinary l_text overlay (centered band, slight tilt). */
+function marketBannerSvg(kind: MarketKind, width: number, height: number): Buffer {
+  const banner = MARKET_BANNER[kind];
+  const bandH = Math.max(64, Math.round(Math.min(width, height) * 0.2));
+  const fontSize = Math.round(bandH * 0.58);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  <g transform="rotate(-8 ${width / 2} ${height / 2})">
+    <rect x="${Math.round(-width * 0.1)}" y="${Math.round(height / 2 - bandH / 2)}" width="${Math.round(
+      width * 1.2
+    )}" height="${bandH}" fill="#${banner.color}"/>
+    <text x="${Math.round(width / 2)}" y="${Math.round(
+      height / 2 + fontSize * 0.36
+    )}" font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="${Math.round(
+      fontSize * 0.1
+    )}">${banner.label}</text>
+  </g>
+</svg>`;
+  return Buffer.from(svg);
+}
+
+/**
+ * For non-Cloudinary sources (Cloudflare Images, R2 posters, defaults): download,
+ * composite the SOLD/RENTED band with sharp, upload the render to CF Images.
+ */
+async function compositeMarketBannerImage(sourceUrl: string, kind: MarketKind): Promise<string | undefined> {
+  try {
+    const { uploadCfImage } = await import('@/lib/cf-media');
+    const res = await fetch(sourceUrl, { signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) return undefined;
+    const input = Buffer.from(await res.arrayBuffer());
+    const sharp = (await import('sharp')).default;
+    const base = await sharp(input, { failOn: 'none' })
+      .rotate()
+      .resize({ width: 1200, withoutEnlargement: true })
+      .toBuffer();
+    const meta = await sharp(base).metadata();
+    const w = meta.width ?? 1200;
+    const h = meta.height ?? 800;
+    const out = await sharp(base)
+      .composite([{ input: marketBannerSvg(kind, w, h) }])
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    const up = await uploadCfImage(
+      { buffer: out, contentType: 'image/jpeg', fileName: `${kind}-banner.jpg` },
+      { folder: 'market-status' }
+    );
+    return up.url;
+  } catch (e) {
+    console.warn('[market-status image]', e instanceof Error ? e.message : e);
+    return undefined;
+  }
+}
+
 /**
  * Sold/Rented picture for social comments: the listing's primary photo (or a
- * video frame / the default artwork) with a SOLD or RENTED banner overlaid via
- * Cloudinary URL transformations.
+ * video frame / the default artwork) with a SOLD or RENTED banner overlaid.
+ * Legacy Cloudinary assets keep using URL transforms; everything else is
+ * composited with sharp and uploaded to Cloudflare Images.
  */
-export function marketStatusImageUrl(
+export async function marketStatusImageUrl(
   listing: {
     images?: MediaRef[] | null;
     videos?: MediaRef[] | null;
     propertyType?: string;
   },
   kind: MarketKind
-): string | undefined {
+): Promise<string | undefined> {
   const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim() || '';
-  if (!cloud) return undefined;
-  const base = `https://res.cloudinary.com/${cloud}`;
+  const base = cloud ? `https://res.cloudinary.com/${cloud}` : '';
   const banner = marketBannerTransform(kind);
 
   for (const img of listing.images ?? []) {
     const url = typeof img?.url === 'string' ? img.url.trim() : '';
     const publicId = typeof img?.public_id === 'string' ? img.public_id.trim() : '';
     if (url && isVideoUrl(url)) continue;
-    if (publicId) {
+    if (base && publicId && (!url || url.includes('res.cloudinary.com'))) {
       return `${base}/image/upload/w_1200,c_limit/${banner}/f_jpg,q_auto/${publicId}`;
     }
-    if (url.startsWith('http')) return fetchWrapped(base, banner, url);
+    if (base && url.startsWith('http') && url.includes('res.cloudinary.com')) {
+      return fetchWrapped(base, banner, url);
+    }
+    if (url.startsWith('http')) {
+      const rendered = await compositeMarketBannerImage(url, kind);
+      if (rendered) return rendered;
+    }
   }
 
   for (const video of listing.videos ?? []) {
     const publicId = typeof video?.public_id === 'string' ? video.public_id.trim() : '';
-    if (publicId) {
+    if (base && publicId && String(video?.url ?? '').includes('res.cloudinary.com')) {
       return `${base}/video/upload/so_0/w_1200,c_limit/${banner}/f_jpg,q_auto/${publicId}`;
     }
-    const thumb = getCloudinaryVideoThumbnailUrl(video ?? {});
-    if (thumb) return fetchWrapped(base, banner, thumb);
+    const thumb = getListingVideoThumbnailUrl(video ?? {});
+    if (!thumb) continue;
+    if (base && thumb.includes('res.cloudinary.com')) {
+      return fetchWrapped(base, banner, thumb);
+    }
+    const rendered = await compositeMarketBannerImage(thumb, kind);
+    if (rendered) return rendered;
   }
 
   const fallback = getDefaultListingImageUrl(listing.propertyType || 'apartment');
   const absolute = fallback.startsWith('http') ? fallback : `${siteOrigin()}${fallback}`;
-  return fetchWrapped(base, banner, absolute);
+  if (base) return fetchWrapped(base, banner, absolute);
+  return compositeMarketBannerImage(absolute, kind);
 }
 
 export function buildMarketCommentText(
@@ -196,9 +261,9 @@ export async function commentMarketStatusOnSocial(
   const plain = listingPlain(listing);
   const listingUrl = listingPublicUrl({ _id: listing._id, slug: listing.slug });
   let imageUrl: string | undefined;
-  const ensureImage = () => {
+  const ensureImage = async () => {
     if (imageUrl === undefined) {
-      imageUrl = marketStatusImageUrl(
+      imageUrl = await marketStatusImageUrl(
         plain as { images?: MediaRef[] | null; videos?: MediaRef[] | null; propertyType?: string },
         kind
       );
@@ -214,7 +279,7 @@ export async function commentMarketStatusOnSocial(
         comment = await postCommentOnFacebookPost({
           postId: fbPostId,
           message,
-          imageUrl: ensureImage(),
+          imageUrl: await ensureImage(),
         });
       } catch (first) {
         if (!imageUrl) throw first;
@@ -249,7 +314,7 @@ export async function commentMarketStatusOnSocial(
 
   if (wantTwitter && !twDone) {
     try {
-      const photo = ensureImage();
+      const photo = await ensureImage();
       const posted = await replyToTweet({
         tweetId: twPostId,
         text: buildMarketCommentText(kind, listingUrl, 'twitter'),

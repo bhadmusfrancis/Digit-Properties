@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
-import cloudinary from '@/lib/cloudinary';
+import { uploadCfImage } from '@/lib/cf-media';
 import { getSession } from '@/lib/get-session';
 import { USER_ROLES } from '@/lib/constants';
 import {
@@ -83,14 +83,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Image generation returned no image data.' }, { status: 502 });
     }
 
-    const upload = await cloudinary.uploader.upload(`data:image/png;base64,${base64}`, {
-      folder: 'trends',
-      resource_type: 'image',
-    });
+    const upload = await uploadCfImage(
+      { base64, contentType: 'image/png' },
+      { folder: 'trends' }
+    );
 
     return NextResponse.json({
-      url: upload.secure_url,
-      public_id: upload.public_id,
+      url: upload.url,
+      public_id: upload.id,
       prompt,
       usedReferenceCues: Boolean(visualCues),
       imageCredit: 'AI-generated image for Digit Properties editorial use',
