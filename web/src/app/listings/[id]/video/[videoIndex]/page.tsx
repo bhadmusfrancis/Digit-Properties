@@ -64,7 +64,7 @@ export async function generateMetadata({
 
     const galleryVideos = collectListingGalleryVideos(
       (listing as { images?: { url?: string; public_id?: string }[] }).images,
-      (listing as { videos?: { url?: string; public_id?: string }[] }).videos
+      (listing as { videos?: { url?: string; public_id?: string; thumbnail?: string }[] }).videos
     );
     const video = galleryVideos[videoIndex];
     if (!video) return {};
@@ -92,7 +92,7 @@ export async function generateMetadata({
       id.trim() === publicSegment &&
       isListingIndexable({
         images: (listing as { images?: { url?: string }[] }).images,
-        videos: (listing as { videos?: { url?: string; public_id?: string }[] }).videos,
+        videos: (listing as { videos?: { url?: string; public_id?: string; thumbnail?: string }[] }).videos,
         description: listing.description,
       });
 
@@ -165,7 +165,7 @@ export default async function ListingVideoWatchPage({
 
   const galleryVideos = collectListingGalleryVideos(
     (listingPre as { images?: { url?: string; public_id?: string }[] }).images,
-    (listingPre as { videos?: { url?: string; public_id?: string }[] }).videos
+    (listingPre as { videos?: { url?: string; public_id?: string; thumbnail?: string }[] }).videos
   );
   const video = galleryVideos[videoIndex];
   if (!video) notFound();
