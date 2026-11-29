@@ -21,6 +21,18 @@ const nextConfig = {
         pathname: '/**',
       },
       {
+        // Cloudflare Images delivery
+        protocol: 'https',
+        hostname: 'imagedelivery.net',
+        pathname: '/**',
+      },
+      {
+        // Cloudflare R2 public bucket (pub-*.r2.dev or custom domain)
+        protocol: 'https',
+        hostname: '**.r2.dev',
+        pathname: '/**',
+      },
+      {
         protocol: 'https',
         hostname: 'lh3.googleusercontent.com',
         pathname: '/**',
@@ -35,6 +47,24 @@ const nextConfig = {
         hostname: 'images.unsplash.com',
         pathname: '/**',
       },
+      {
+        // Production R2 public domain — always allowed (media.digitproperties.com)
+        protocol: 'https',
+        hostname: 'media.digitproperties.com',
+        pathname: '/**',
+      },
+      // R2 custom public domain (when NEXT_PUBLIC_R2_PUBLIC_BASE_URL is a different branded host)
+      ...(process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL &&
+      !process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL.includes('r2.dev') &&
+      !process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL.includes('media.digitproperties.com')
+        ? [
+            {
+              protocol: 'https',
+              hostname: new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL).hostname,
+              pathname: '/**',
+            },
+          ]
+        : []),
     ],
   },
   // Consolidate the apex domain onto the canonical www host so Google does not
