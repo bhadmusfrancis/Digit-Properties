@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../../contexts/AuthContext';
 import { apiFetch, getApiUrl } from '../../../lib/api';
+import { ScreenHeader } from '../../../components/ScreenHeader';
 
 type UserMe = {
   name?: string;
@@ -261,8 +262,8 @@ export default function DashboardProfileScreen() {
 
   if (!token) {
     return (
-      <View style={[styles.center, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
+      <View style={styles.center}>
+        <ScreenHeader title="Profile" />
         <Text style={styles.msg}>Sign in to view profile.</Text>
       </View>
     );
@@ -270,8 +271,8 @@ export default function DashboardProfileScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
+      <View style={styles.container}>
+        <ScreenHeader title="Profile" />
         <ActivityIndicator size="large" color={TEAL} style={styles.loader} />
       </View>
     );
@@ -282,12 +283,9 @@ export default function DashboardProfileScreen() {
   const livenessVerified = !!me?.livenessVerifiedAt;
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={[styles.container, { paddingTop: topPad }]}>
-      <Pressable onPress={() => router.back()} style={styles.backWrap}>
-        <Text style={styles.backText}>← Back</Text>
-      </Pressable>
-
-      <Text style={styles.title}>Profile & Verification</Text>
+    <View style={styles.scroll}>
+      <ScreenHeader title="Profile & verification" />
+      <ScrollView contentContainerStyle={styles.container}>
 
       {me && (!me.termsAcceptedAt || !me.privacyAcceptedAt) ? (
         <View style={[styles.card, styles.legalCard]}>
@@ -447,7 +445,8 @@ export default function DashboardProfileScreen() {
         <Text style={styles.signOutText}>Sign out</Text>
       </Pressable>
       <View style={{ height: 40 }} />
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
