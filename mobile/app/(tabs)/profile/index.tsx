@@ -1,10 +1,9 @@
-import { View, Text, StyleSheet, Pressable, ScrollView, Linking } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppSafeArea } from '../../../lib/safe-area';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { colors, radius } from '../../../lib/theme';
-import { LEGAL_URLS } from '../../../lib/theme';
 
 function Row({
   icon,
@@ -34,7 +33,7 @@ function Row({
 }
 
 export default function AccountScreen() {
-  const insets = useSafeAreaInsets();
+  const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
   const { user, isLoaded, signOut } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -45,7 +44,7 @@ export default function AccountScreen() {
 
   if (!user) {
     return (
-      <View style={[styles.flex, styles.guest, { paddingTop: insets.top + 48 }]}>
+      <View style={[styles.flex, styles.guest, { paddingTop: insetTop + 48 }]}>
         <View style={styles.logo}>
           <Ionicons name="home" size={28} color="#fff" />
         </View>
@@ -59,6 +58,19 @@ export default function AccountScreen() {
         <Pressable style={styles.secondary} onPress={() => router.push('/auth/signup')}>
           <Text style={styles.secondaryText}>Create account</Text>
         </Pressable>
+        <View style={styles.guestLinks}>
+          <Text style={styles.guestLink} onPress={() => router.push('/legal/terms')}>
+            Terms
+          </Text>
+          <Text style={styles.guestLinkDot}>·</Text>
+          <Text style={styles.guestLink} onPress={() => router.push('/legal/privacy')}>
+            Privacy
+          </Text>
+          <Text style={styles.guestLinkDot}>·</Text>
+          <Text style={styles.guestLink} onPress={() => router.push('/support')}>
+            Help
+          </Text>
+        </View>
       </View>
     );
   }
@@ -66,7 +78,7 @@ export default function AccountScreen() {
   return (
     <ScrollView
       style={styles.flex}
-      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 48 }}
+      contentContainerStyle={{ paddingTop: insetTop + 12, paddingBottom: 48 }}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.head}>
@@ -128,9 +140,10 @@ export default function AccountScreen() {
 
       <Text style={styles.section}>Support</Text>
       <View style={styles.group}>
-        <Row icon="document-text-outline" label="Terms of Service" onPress={() => Linking.openURL(LEGAL_URLS.terms)} />
-        <Row icon="shield-checkmark-outline" label="Privacy Policy" onPress={() => Linking.openURL(LEGAL_URLS.privacy)} />
-        <Row icon="help-circle-outline" label="Help" onPress={() => Linking.openURL(LEGAL_URLS.support)} />
+        <Row icon="information-circle-outline" label="About" onPress={() => router.push('/about')} />
+        <Row icon="document-text-outline" label="Terms of Service" onPress={() => router.push('/legal/terms')} />
+        <Row icon="shield-checkmark-outline" label="Privacy Policy" onPress={() => router.push('/legal/privacy')} />
+        <Row icon="help-circle-outline" label="Help" onPress={() => router.push('/support')} />
       </View>
 
       <Text style={styles.section}>Account</Text>
@@ -173,6 +186,9 @@ const styles = StyleSheet.create({
   primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   secondary: { marginTop: 12, paddingVertical: 14 },
   secondaryText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
+  guestLinks: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  guestLink: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  guestLinkDot: { color: colors.faint, fontSize: 13 },
   head: { alignItems: 'center', paddingHorizontal: 20, marginBottom: 20 },
   avatar: {
     width: 72,

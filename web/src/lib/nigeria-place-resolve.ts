@@ -170,6 +170,7 @@ function buildSortedIndex(): IndexedPlace[] {
 
 let cachedRows: IndexedPlace[] | null = null;
 let cachedByPhrase: Map<string, IndexedPlace[]> | null = null;
+let cachedUniqueCityState: Map<string, string> | null = null;
 
 function getIndex(): { rows: IndexedPlace[]; byPhrase: Map<string, IndexedPlace[]> } {
   if (cachedRows && cachedByPhrase) return { rows: cachedRows, byPhrase: cachedByPhrase };
@@ -225,32 +226,105 @@ export function detectNigerianStateInText(textLower: string): string | undefined
   return detectAllNigerianStatesInText(textLower)[0];
 }
 
-function pickDisambiguated(
-  candidates: IndexedPlace[],
-  textLower: string,
-  hintedState: string | undefined
-): IndexedPlace {
-  let pool = candidates;
-  if (hintedState) {
-    const filtered = candidates.filter((c) => c.state === hintedState);
-    if (filtered.length > 0) pool = filtered;
-  }
-  if (pool.length === 1) return pool[0];
+const STREET_SUFFIX = 'street|st\\.?|road|rd\\.?|close|crescent|avenue|ave\\.?|lane|drive|way|expressway';
 
-  let best: IndexedPlace | null = null;
-  let bestScore = -1;
-  for (const c of pool) {
-    let score = 0;
-    if (hintedState && c.state === hintedState) score += 50;
-    const cityLw = c.city.toLowerCase();
-    if (cityLw !== c.phraseLower && phraseInTextBoundary(textLower, cityLw)) score += 30;
-    if (phraseInTextBoundary(textLower, c.phraseLower)) score += 10 + Math.min(c.phraseLower.length, 40);
-    if (score > bestScore) {
-      bestScore = score;
-      best = c;
+function phraseIsAlreadyARoadName(phraseLower: string): boolean {
+  return new RegExp(`(?:${STREET_SUFFIX})$`, 'i').test(phraseLower);
+}
+
+/** "Ibadan Close" / "Lalupon Street" — the gazetteer hit is a street name, not the place. */
+function phraseFollowedByStreetSuffix(textLower: string, phraseLower: string): boolean {
+  if (phraseIsAlreadyARoadName(phraseLower)) return false;
+  const compact = escapePhraseForBoundary(phraseLower);
+  if (!compact) return false;
+  return new RegExp(`\\b${compact}\\s+(?:${STREET_SUFFIX})\\b`, 'i').test(textLower);
+}
+
+/** "Lagos-Ibadan Expressway" / "Ibadan - Ilorin Expressway" should not count as those cities. */
+function stripExpresswayNames(textLower: string): string {
+  return textLower.replace(
+    /\b[\w.]{2,20}\s*[-–—]\s*[\w.]{2,20}\s+express(?:way)?\b/gi,
+    ' '
+  );
+}
+
+function uniqueCityStateMap(): Map<string, string> {
+  if (cachedUniqueCityState) return cachedUniqueCityState;
+  const { rows } = getIndex();
+  const cityStates = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const cityLw = r.city.toLowerCase();
+    const set = cityStates.get(cityLw) ?? new Set<string>();
+    set.add(r.state);
+    cityStates.set(cityLw, set);
+  }
+  const unique = new Map<string, string>();
+  for (const [city, states] of cityStates) {
+    if (states.size === 1) unique.set(city, [...states][0]!);
+  }
+  cachedUniqueCityState = unique;
+  return unique;
+}
+
+function impliedStatesFromUniqueCities(textLower: string): string[] {
+  const unique = uniqueCityStateMap();
+  const found: string[] = [];
+  const seen = new Set<string>();
+  for (const [city, state] of unique) {
+    if (city.length < MIN_SINGLE_WORD_PHRASE && !city.includes(' ')) continue;
+    if (!phraseInTextBoundary(textLower, city)) continue;
+    if (phraseFollowedByStreetSuffix(textLower, city)) continue;
+    if (!seen.has(state)) {
+      seen.add(state);
+      found.push(state);
     }
   }
-  return best ?? pool[0];
+  return found;
+}
+
+function firstIndexOfPhrase(textLower: string, phraseLower: string): number {
+  const compact = escapePhraseForBoundary(phraseLower);
+  if (!compact) return -1;
+  const m = textLower.match(new RegExp(`\\b${compact}\\b`, 'i'));
+  return m?.index ?? -1;
+}
+
+function scoreCandidate(
+  c: IndexedPlace,
+  textLower: string,
+  hintedState: string | undefined,
+  mentionedStates: string[]
+): number | null {
+  const cityLw = c.city.toLowerCase();
+  const streetName = phraseFollowedByStreetSuffix(textLower, c.phraseLower);
+  const cityInText = cityLw !== c.phraseLower && phraseInTextBoundary(textLower, cityLw);
+
+  // "Lalupon Street, Ikoyi" / "Ibadan Close, Ikeja" — skip unless this place is otherwise confirmed
+  if (streetName) {
+    const stateOk = mentionedStates.includes(c.state);
+    if (!stateOk && !cityInText) return null;
+  }
+
+  let score = Math.min(c.len, 40);
+  if (hintedState && c.state === hintedState) score += 50;
+  if (mentionedStates.includes(c.state)) score += 80;
+  if (cityInText) score += 100;
+  if (c.phraseLower === cityLw) score += 40;
+  else score += 25;
+
+  // Wawa / Mowe / Ibafo listings are often written as "off Lagos-Ibadan Expressway"
+  // without naming Ogun; don't let that corridor default to Ibadan or a namesake town.
+  if (
+    c.state === 'Ogun' &&
+    /lagos[\s/.-]{0,25}ibadan|ibadan[\s/.-]{0,25}express/.test(textLower)
+  ) {
+    score += 70;
+  }
+
+  const idx = firstIndexOfPhrase(textLower, c.phraseLower);
+  if (idx >= 0) score += Math.max(0, 30 - Math.floor(idx / 80));
+
+  return score;
 }
 
 function confidenceForMatch(p: IndexedPlace): ResolvedNigeriaPlace['confidence'] {
@@ -262,6 +336,10 @@ function confidenceForMatch(p: IndexedPlace): ResolvedNigeriaPlace['confidence']
 
 /**
  * Best-effort place resolution from unstructured copy (WhatsApp listings, descriptions).
+ *
+ * Scores every gazetteer hit rather than returning the longest phrase. That way
+ * "Ikoyi" wins over the longer-but-ambiguous "Awolowo Road" (also an Ibadan street),
+ * and "Ibadan Close" in Ikeja is not treated as Ibadan.
  */
 export function resolveNigeriaPlaceFromText(
   rawText: string,
@@ -276,49 +354,44 @@ export function resolveNigeriaPlaceFromText(
 
   const textLower = normalizeForTypoReplace(cleaned.toLowerCase());
   if (!textLower) return null;
-  const withTyposFixed = applyTypoCorrections(textLower);
+  const withTyposFixed = stripExpresswayNames(applyTypoCorrections(textLower));
 
   const mentionedStates = [
     ...detectAllNigerianStatesInText(textLower),
     ...detectAllNigerianStatesInText(withTyposFixed),
+    ...impliedStatesFromUniqueCities(withTyposFixed),
   ].filter((s, i, arr) => arr.indexOf(s) === i);
 
-  const hinted =
-    opts?.preferredState ?? (mentionedStates.length === 1 ? mentionedStates[0] : undefined);
+  const hinted = opts?.preferredState;
 
   const { rows, byPhrase } = getIndex();
+  const seenPhrase = new Set<string>();
+  let best: { place: IndexedPlace; score: number } | null = null;
 
   for (const row of rows) {
+    if (seenPhrase.has(row.phraseLower)) continue;
     if (!phraseInTextBoundary(withTyposFixed, row.phraseLower)) continue;
+    seenPhrase.add(row.phraseLower);
 
     const cands = byPhrase.get(row.phraseLower) ?? [row];
-    let pool = cands;
-
-    if (mentionedStates.length > 0) {
-      const inMentioned = cands.filter((c) => mentionedStates.includes(c.state));
-      if (inMentioned.length > 0) pool = inMentioned;
-      else continue;
-    } else if (hinted) {
-      const inHinted = cands.filter((c) => c.state === hinted);
-      if (inHinted.length === 0) continue;
-      pool = inHinted;
+    for (const c of cands) {
+      const score = scoreCandidate(c, withTyposFixed, hinted, mentionedStates);
+      if (score == null) continue;
+      if (!best || score > best.score) best = { place: c, score };
     }
-
-    const chosen = pickDisambiguated(pool, withTyposFixed, hinted);
-
-    const suburb =
-      chosen.phraseLower === chosen.city.toLowerCase()
-        ? undefined
-        : chosen.phrase;
-
-    return {
-      state: chosen.state,
-      city: chosen.city,
-      suburb,
-      matchedPhrase: chosen.phrase,
-      confidence: confidenceForMatch(chosen),
-    };
   }
 
-  return null;
+  if (!best) return null;
+
+  const chosen = best.place;
+  const suburb =
+    chosen.phraseLower === chosen.city.toLowerCase() ? undefined : chosen.phrase;
+
+  return {
+    state: chosen.state,
+    city: chosen.city,
+    suburb,
+    matchedPhrase: chosen.phrase,
+    confidence: confidenceForMatch(chosen),
+  };
 }

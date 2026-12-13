@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, Modal, ScrollView } from 'react-nati
 import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
+import { useAppSafeArea } from '../lib/safe-area';
 
 const TEAL = '#0d9488';
 const SLATE_600 = '#475569';
@@ -36,6 +37,7 @@ function MenuItem({
 export function AppHeader() {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const { top: insetTop } = useAppSafeArea();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeAnd = (fn: () => void) => {
@@ -76,7 +78,7 @@ export function AppHeader() {
         animationType="fade"
         onRequestClose={() => setMenuOpen(false)}
       >
-        <View style={styles.menuBackdrop}>
+        <View style={[styles.menuBackdrop, { paddingTop: insetTop + 12 }]}>
           <Pressable style={styles.menuBackdropPressable} onPress={() => setMenuOpen(false)} />
           <View style={styles.menuPanel}>
                 <View style={styles.menuHeader}>
@@ -195,7 +197,6 @@ const styles = StyleSheet.create({
 
   menuBackdrop: {
     flex: 1,
-    paddingTop: 48,
     paddingHorizontal: 20,
   },
   menuBackdropPressable: {

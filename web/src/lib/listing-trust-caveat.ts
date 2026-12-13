@@ -17,9 +17,9 @@ export function shouldShowListingTrustCaveat(input: ListingTrustCaveatInput): bo
   const createdByType = (input.createdByType || '').toLowerCase();
   const role = (input.role || '').toLowerCase();
 
-  // Bot/imported listings now use the author's own contact, so they no longer
+  // Bot/imported listings and admin accounts now use the author's own contact, so they no longer
   // carry the authenticity caveat.
-  if (createdByType === 'bot' || createdByType === 'ai' || role === USER_ROLES.BOT) {
+  if (createdByType === 'bot' || createdByType === 'ai' || createdByType === 'admin' || role === USER_ROLES.BOT || role === USER_ROLES.ADMIN) {
     return false;
   }
 

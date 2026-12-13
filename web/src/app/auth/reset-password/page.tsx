@@ -3,6 +3,7 @@
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { OpenInApp } from '@/components/auth/OpenInApp';
 
 const PASSWORD_HINT = 'At least 8 characters, with uppercase, lowercase, and a number';
 
@@ -81,6 +82,9 @@ function ResetPasswordForm() {
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 py-12">
       <h1 className="text-2xl font-bold text-gray-900">Set new password</h1>
       <p className="mt-2 text-gray-600">Enter your new password below.</p>
+      {searchParams.get('app') === '1' && (
+        <OpenInApp deepLink={`digitproperties://auth/reset-password?token=${encodeURIComponent(token)}`} />
+      )}
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
           <label htmlFor="reset-password" className="block text-sm font-medium text-gray-700">

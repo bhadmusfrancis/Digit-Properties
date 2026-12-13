@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, Image, ActivityIndicator, Alert, Switch } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
-import { AppHeader } from '../../../components/AppHeader';
 
 type Listing = {
   _id: string;
@@ -98,7 +98,6 @@ export default function MyListingsTabScreen() {
   if (!token) {
     return (
       <View style={[styles.center, { paddingTop: topPad }]}>
-        <AppHeader />
         <Text style={styles.msg}>Sign in to view your listings.</Text>
         <Pressable style={styles.signInBtn} onPress={() => router.replace('/auth/signin')}>
           <Text style={styles.signInBtnText}>Sign in</Text>
@@ -110,9 +109,10 @@ export default function MyListingsTabScreen() {
   return (
     <View style={styles.container}>
       <View style={[styles.headerRow, { paddingTop: topPad }]}>
-        <AppHeader />
+        <Text style={styles.screenTitle}>My listings</Text>
         <Pressable style={styles.addBtn} onPress={() => router.push('/listings/new')}>
-          <Text style={styles.addBtnText}>+ Add listing</Text>
+          <Ionicons name="add" size={18} color="#fff" />
+          <Text style={styles.addBtnText}>Add</Text>
         </Pressable>
       </View>
       {loading ? (
@@ -210,7 +210,8 @@ const styles = StyleSheet.create({
   signInBtnText: { color: '#fff', fontWeight: '600', fontSize: 16 },
   container: { flex: 1, backgroundColor: '#f8fafc' },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
-  addBtn: { backgroundColor: '#0d9488', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 },
+  screenTitle: { fontSize: 22, fontWeight: '800', color: '#0f172a' },
+  addBtn: { backgroundColor: '#0d9488', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 },
   addBtnText: { color: '#fff', fontWeight: '600', fontSize: 14 },
   loader: { marginTop: 24 },
   list: { padding: 16, paddingBottom: 32 },

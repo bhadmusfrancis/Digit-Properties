@@ -32,7 +32,7 @@ export function inferSaleOrRentFromPostCopy(parts: {
   }
 
   const rentRe =
-    /\b(for\s*rent|to\s*rent|to\s*let|available\s*for\s*rent|short\s*let|shortlet|rental\b|renting\b)\b/i;
+    /\b(for\s*rent|to\s*rent|to\s*let|for\s*lease|to\s*lease|available\s*for\s*(?:rent|lease)|short\s*let|shortlet|rental\b|renting\b)\b/i;
   const saleRe = /\b(for\s*sale|to\s*sell|available\s*for\s*sale|selling\b)\b/i;
 
   const hasRent = rentRe.test(full);

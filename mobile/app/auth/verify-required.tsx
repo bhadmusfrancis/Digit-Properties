@@ -21,7 +21,7 @@ export default function VerifyRequiredScreen() {
       const res = await fetch(getApiUrl('auth/resend-verification'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), client: 'app' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {

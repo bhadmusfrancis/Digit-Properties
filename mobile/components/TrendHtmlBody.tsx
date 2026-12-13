@@ -1,5 +1,42 @@
 import React, { useMemo } from 'react';
 import { Linking, StyleSheet, Text, View, type TextStyle, type StyleProp } from 'react-native';
+import { useRouter } from 'expo-router';
+import { API_URL } from '../lib/api';
+
+/** Maps a digitproperties.com URL (or relative path) to an in-app route. Returns null for external links. */
+function sitePathToAppRoute(href: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href, API_URL);
+  } catch {
+    return null;
+  }
+  const hosts = new Set(['digitproperties.com', 'www.digitproperties.com']);
+  try {
+    hosts.add(new URL(API_URL).hostname);
+  } catch {
+    /* ignore */
+  }
+  if (!hosts.has(url.hostname)) return null;
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  const search = url.search || '';
+  if (path === '/') return '/(tabs)/home';
+  if (path === '/privacy') return '/legal/privacy';
+  if (path === '/terms') return '/legal/terms';
+  if (path === '/contact' || path === '/about') return '/support';
+  if (path === '/auth/signin') return '/auth/signin';
+  if (path === '/auth/signup') return '/auth/signup';
+  if (path === '/auth/forgot-password') return '/auth/forgot-password';
+  if (path === '/listings/new') return '/listings/new';
+  if (path.startsWith('/listings/in/')) {
+    const loc = decodeURIComponent(path.slice('/listings/in/'.length)).replace(/-/g, ' ').trim();
+    return `/listings?q=${encodeURIComponent(loc)}`;
+  }
+  if (path === '/listings' || path.startsWith('/listings/')) return path + search;
+  if (path === '/trends' || path.startsWith('/trends/')) return path;
+  if (path.startsWith('/dashboard')) return '/(tabs)/dashboard';
+  return '/(tabs)/home';
+}
 
 type Block =
   | { type: 'p' | 'h2' | 'h3' | 'li' | 'quote'; runs: Run[] };
@@ -89,6 +126,12 @@ function htmlToBlocks(html: string): Block[] {
 }
 
 function Runs({ runs, baseStyle }: { runs: Run[]; baseStyle?: StyleProp<TextStyle> }) {
+  const router = useRouter();
+  const open = (href: string) => {
+    const route = sitePathToAppRoute(href);
+    if (route) router.push(route as never);
+    else Linking.openURL(href).catch(() => {});
+  };
   return (
     <Text style={baseStyle}>
       {runs.map((r, i) => (
@@ -99,7 +142,7 @@ function Runs({ runs, baseStyle }: { runs: Run[]; baseStyle?: StyleProp<TextStyl
             r.italic && styles.italic,
             r.href && styles.link,
           ]}
-          onPress={r.href ? () => Linking.openURL(r.href!) : undefined}
+          onPress={r.href ? () => open(r.href!) : undefined}
         >
           {r.text}
         </Text>

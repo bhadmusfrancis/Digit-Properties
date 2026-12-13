@@ -13,11 +13,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "ESNext",
-    "types": [
-      "react",
-      "react-native"
-    ]
+    "target": "ESNext"
   },
   "include": [
     "**/*.ts",

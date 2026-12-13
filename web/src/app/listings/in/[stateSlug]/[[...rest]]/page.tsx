@@ -1,84 +1,40 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { siteOrigin } from '@/lib/site-metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '@/lib/seo/structured-data';
 import { ListingsPageClient } from '@/app/listings/ListingsPageClient';
 import {
-  buildLocationLandingMetadata,
   buildLocationLandingPath,
   locationLandingPresetFilters,
-  parseLocationLandingRest,
   relatedLocationLinks,
-  resolveStateFromSlug,
-  type LocationLandingParams,
 } from '@/lib/location-seo';
-import { countActiveListingsForLanding, resolvePlaceForLanding } from '@/lib/location-seo-server';
+import { resolveLocationLandingRequest } from '@/lib/location-seo-server';
 import { buildLocationLandingEditorialContent } from '@/lib/location-landing-content';
 
 type PageProps = {
   params: Promise<{ stateSlug: string; rest?: string[] }>;
 };
 
-async function resolveLanding(stateSlug: string, rest?: string[]) {
-  const state = resolveStateFromSlug(stateSlug);
-  if (!state) return null;
-
-  const parsed = parseLocationLandingRest(rest);
-  if (parsed === null) return null;
-
-  let landing: LocationLandingParams = {
-    state,
-    placeName: state === 'FCT' ? 'Abuja (FCT)' : state,
-    listingType: parsed.listingType,
-  };
-
-  if (parsed.city) {
-    const place = await resolvePlaceForLanding(state, parsed.city);
-    if (!place) return null;
-    landing = {
-      state,
-      placeName: place.placeName,
-      city: place.city,
-      suburb: place.suburb,
-      listingType: parsed.listingType,
-    };
-  }
-
-  const path = buildLocationLandingPath(state, {
-    city: landing.suburb ? undefined : landing.city,
-    suburb: landing.suburb,
-    listingType: landing.listingType,
-  });
-  const meta = buildLocationLandingMetadata(landing);
-  return { landing, path, meta };
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { stateSlug, rest } = await params;
-  const resolved = await resolveLanding(stateSlug, rest);
-  if (!resolved) return {};
+  const resolved = await resolveLocationLandingRequest(stateSlug, rest);
+  if (resolved.type === 'gone') {
+    return { robots: { index: false, follow: true } };
+  }
+  if (resolved.type === 'redirect') {
+    permanentRedirect(resolved.to);
+  }
 
-  const { landing, path, meta } = resolved;
+  const { landing, path, meta, listingCount } = resolved;
   const canonical = `${siteOrigin()}${path}`;
-
-  // A landing page with no matching active listings is thin content; noindex it
-  // so Google does not flag it as a soft 404. It stays crawlable (follow) and the
-  // page still renders related links for users.
-  const listingCount = await countActiveListingsForLanding({
-    state: landing.state,
-    city: landing.city,
-    suburb: landing.suburb,
-    listingType: landing.listingType,
-  });
-
   const editorial = buildLocationLandingEditorialContent(landing, listingCount);
 
   return {
     title: meta.title,
     description: editorial.metaDescription,
     alternates: { canonical },
-    robots: listingCount > 0 ? { index: true, follow: true } : { index: false, follow: true },
+    robots: { index: true, follow: true },
     openGraph: {
       title: `${meta.title} | Digit Properties`,
       description: editorial.metaDescription,
@@ -96,16 +52,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function LocationLandingPage({ params }: PageProps) {
   const { stateSlug, rest } = await params;
-  const resolved = await resolveLanding(stateSlug, rest);
-  if (!resolved) notFound();
+  const resolved = await resolveLocationLandingRequest(stateSlug, rest);
+  if (resolved.type === 'gone') notFound();
+  if (resolved.type === 'redirect') permanentRedirect(resolved.to);
 
-  const { landing, path, meta } = resolved;
-  const listingCount = await countActiveListingsForLanding({
-    state: landing.state,
-    city: landing.city,
-    suburb: landing.suburb,
-    listingType: landing.listingType,
-  });
+  const { landing, path, meta, listingCount } = resolved;
   const editorial = buildLocationLandingEditorialContent(landing, listingCount);
   const presetFilters = locationLandingPresetFilters(landing);
   const related = relatedLocationLinks(landing.state, {

@@ -10,6 +10,7 @@
  *
  *   npx tsx scripts/dedupe-all-listings.ts           # dry-run (report only)
  *   npx tsx scripts/dedupe-all-listings.ts --apply    # delete losers + related docs
+ *   npx tsx scripts/dedupe-all-listings.ts --apply --backup=out.json  # dump losers first
  */
 import dns from 'node:dns';
 import { existsSync } from 'fs';
@@ -157,11 +158,15 @@ class UnionFind {
 
 function parseArgs() {
   const argv = process.argv.slice(2);
-  return { apply: argv.includes('--apply') };
+  const backupArg = argv.find((a) => a.startsWith('--backup='));
+  return {
+    apply: argv.includes('--apply'),
+    backup: backupArg ? backupArg.slice('--backup='.length) : null,
+  };
 }
 
 async function main() {
-  const { apply } = parseArgs();
+  const { apply, backup } = parseArgs();
 
   const { config } = await import('dotenv');
   const envPath = path.resolve(process.cwd(), '.env.local');
@@ -397,6 +402,24 @@ async function main() {
   }
 
   const loserOids = [...toDelete].map((id) => new mongoose.Types.ObjectId(id));
+
+  if (backup) {
+    const docs = await Listing.find({ _id: { $in: loserOids } }).lean().exec();
+    const fs = await import('fs');
+    const out = path.resolve(process.cwd(), backup);
+    let prior: unknown[] = [];
+    if (existsSync(out)) {
+      try {
+        prior = JSON.parse(fs.readFileSync(out, 'utf8'));
+        if (!Array.isArray(prior)) prior = [];
+      } catch {
+        prior = [];
+      }
+    }
+    fs.writeFileSync(out, JSON.stringify([...prior, ...docs], null, 2));
+    console.log(`Backed up ${docs.length} listings to ${out} (${prior.length + docs.length} total)`);
+  }
+
   await Promise.all([
     ListingLike.deleteMany({ listingId: { $in: loserOids } }),
     SavedListing.deleteMany({ listingId: { $in: loserOids } }),

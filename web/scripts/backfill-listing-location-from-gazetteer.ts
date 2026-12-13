@@ -73,19 +73,23 @@ function titleInputFromRow(row: ListingRow) {
 
 function locationBlob(row: ListingRow): string {
   const loc = row.location ?? {};
-  // Prefer original seller copy — rewritten HTML often embeds the wrong city
-  // ("a commercial in Lagos") and would fight distinctive suburb matches.
+  // Prefer original seller copy. Do not include the canonical title — it embeds
+  // the (possibly wrong) city/state and would lock in a previous mis-resolve.
   const original =
     typeof row.originalDescription === 'string' ? row.originalDescription.trim() : '';
   const desc =
     original ||
     (typeof row.description === 'string' ? stripHtml(row.description) : '');
-  const parts = [
-    typeof row.title === 'string' ? row.title : '',
-    desc,
-    typeof loc.address === 'string' ? loc.address : '',
-  ];
-  return parts.join('\n');
+  const addr = typeof loc.address === 'string' ? loc.address.trim() : '';
+  const storedCity = typeof loc.city === 'string' ? loc.city.trim() : '';
+  const storedState = typeof loc.state === 'string' ? loc.state.trim() : '';
+  const addressEchoesStored =
+    addr.length > 0 &&
+    storedCity.length > 0 &&
+    new RegExp(`\\b${storedCity.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(addr) &&
+    storedState.length > 0 &&
+    new RegExp(`\\b${storedState.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(addr);
+  return addressEchoesStored ? desc : [desc, addr].filter(Boolean).join('\n');
 }
 
 function structuredAddressFromHit(hit: ResolvedNigeriaPlace): string {

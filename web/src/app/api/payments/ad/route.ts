@@ -99,7 +99,10 @@ export async function POST(req: Request) {
     });
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const callbackUrl = `${baseUrl}/dashboard/ads?success=true`;
+    const callbackUrl =
+      body?.client === 'app'
+        ? 'digitproperties://payment-complete'
+        : `${baseUrl}/dashboard/ads?success=true`;
 
     if (gateway === 'paystack') {
       const res = await fetch('https://api.paystack.co/transaction/initialize', {

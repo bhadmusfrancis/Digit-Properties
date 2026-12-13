@@ -28,7 +28,13 @@ function typesLabel(input: HumanListingDescriptionInput): string {
   const types =
     input.propertyTypes?.length ? input.propertyTypes : input.propertyType ? [input.propertyType] : [];
   if (!types.length) return 'property';
-  return types.map((t) => formatPropertyTypeLabel(t)).join(' and ');
+  return types
+    .map((t) => {
+      const slug = String(t).toLowerCase();
+      if (slug === 'land') return 'plot of land';
+      return formatPropertyTypeLabel(t);
+    })
+    .join(' and ');
 }
 
 function listingIntentPhrase(input: HumanListingDescriptionInput): string {

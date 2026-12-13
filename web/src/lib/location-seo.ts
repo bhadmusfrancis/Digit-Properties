@@ -10,6 +10,13 @@ export const LISTING_TYPE_URL_SLUGS = {
 
 export type ListingTypeUrlSlug = keyof typeof LISTING_TYPE_URL_SLUGS;
 
+const LISTING_TYPE_ALIASES: Record<string, ListingTypeUrlSlug> = {
+  sale: 'for-sale',
+  rent: 'for-rent',
+  jv: 'joint-venture',
+  'joint-ventures': 'joint-venture',
+};
+
 const LISTING_TYPE_TO_URL: Record<string, ListingTypeUrlSlug> = {
   [LISTING_TYPE.SALE]: 'for-sale',
   [LISTING_TYPE.RENT]: 'for-rent',
@@ -88,16 +95,47 @@ export function resolveSuburbFromSlug(state: string, suburbSlug: string): { city
 export function resolvePlaceFromSlug(state: string, placeSlug: string): ResolvedPlace | null {
   const city = resolveCityFromSlug(state, placeSlug);
   if (city) return { placeName: city, city };
-
-  const label = slugToDisplayName(placeSlug);
-  if (label.length >= 2) {
-    return { placeName: label, city: label };
-  }
   return null;
 }
 
 export function isListingTypeUrlSlug(value: string): value is ListingTypeUrlSlug {
   return value in LISTING_TYPE_URL_SLUGS;
+}
+
+export function resolveListingTypeSegment(value: string): ListingTypeUrlSlug | null {
+  const key = value.trim().toLowerCase();
+  if (isListingTypeUrlSlug(key)) return key;
+  return LISTING_TYPE_ALIASES[key] ?? null;
+}
+
+/** Parse `/listings/in/:stateSlug/...` for canonical redirects in proxy and RSC. */
+export function parseLocationLandingUrl(pathname: string): { stateSlug: string; rest: string[] } | null {
+  const clean = pathname.replace(/\/+$/, '') || pathname;
+  const match = clean.match(/^\/listings\/in\/([^/]+)(?:\/(.*))?$/);
+  if (!match) return null;
+  let stateSlug = match[1] ?? '';
+  try {
+    stateSlug = decodeURIComponent(stateSlug);
+  } catch {
+    return null;
+  }
+  if (!stateSlug) return null;
+  const restPart = match[2] ?? '';
+  const rest = restPart
+    ? restPart.split('/').filter(Boolean).map((seg) => {
+        try {
+          return decodeURIComponent(seg);
+        } catch {
+          return seg;
+        }
+      })
+    : [];
+  return { stateSlug, rest };
+}
+
+export function locationLandingRequestPath(stateSlug: string, rest?: string[]): string {
+  const segs = [stateSlug, ...(rest ?? [])].map((s) => s.trim()).filter(Boolean);
+  return `/listings/in/${segs.join('/')}`;
 }
 
 export type LocationLandingParams = {
@@ -113,18 +151,18 @@ export type LocationLandingRestParams = Partial<Pick<LocationLandingParams, 'cit
 export function parseLocationLandingRest(rest?: string[]): LocationLandingRestParams | null {
   if (!rest?.length) return {};
   if (rest.length === 1) {
-    const seg = rest[0]!.toLowerCase();
-    if (isListingTypeUrlSlug(seg)) {
-      return { listingType: LISTING_TYPE_URL_SLUGS[seg] };
+    const typeSlug = resolveListingTypeSegment(rest[0]!);
+    if (typeSlug) {
+      return { listingType: LISTING_TYPE_URL_SLUGS[typeSlug] };
     }
     return { city: rest[0]! };
   }
   if (rest.length === 2) {
-    const typeSeg = rest[1]!.toLowerCase();
-    if (!isListingTypeUrlSlug(typeSeg)) return null;
+    const typeSlug = resolveListingTypeSegment(rest[1]!);
+    if (!typeSlug) return null;
     return {
       city: rest[0]!,
-      listingType: LISTING_TYPE_URL_SLUGS[typeSeg],
+      listingType: LISTING_TYPE_URL_SLUGS[typeSlug],
     };
   }
   return null;

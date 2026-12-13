@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
+import { ScreenHeader } from '../../../components/ScreenHeader';
 
 const CATEGORIES = ['news', 'insight', 'journal'] as const;
 const STATUSES = ['draft', 'published'] as const;
@@ -112,13 +113,8 @@ export default function AdminTrendNewScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={[styles.header, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
-        <Text style={styles.title}>New Blog Post</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <ScreenHeader title="New trend" />
       <ScrollView contentContainerStyle={styles.form}>
         <Field label="Title *">
           <TextInput

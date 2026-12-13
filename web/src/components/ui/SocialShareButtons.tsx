@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { stripHtml } from '@/lib/utils';
+import { siteOrigin } from '@/lib/site-metadata';
 
 export type SocialShareButtonsProps = {
   url: string;
@@ -21,18 +22,22 @@ const encoded = (s: string) => encodeURIComponent(s);
  */
 function getAbsoluteShareUrl(raw: string): string {
   const t = raw.trim();
-  if (/^https?:\/\//i.test(t)) return t;
-  const path = t.startsWith('/') ? t : `/${t}`;
-  const env = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (env) {
+  if (/^https?:\/\//i.test(t)) {
     try {
-      return `${new URL(env).origin}${path}`;
+      const parsed = new URL(t);
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'digitproperties.com' || host === 'www.digitproperties.com') {
+        parsed.protocol = 'https:';
+        parsed.hostname = 'www.digitproperties.com';
+        return parsed.toString();
+      }
+      return parsed.toString();
     } catch {
-      /* ignore */
+      return t;
     }
   }
-  if (typeof window === 'undefined') return path;
-  return `${window.location.origin}${path}`;
+  const path = t.startsWith('/') ? t : `/${t}`;
+  return `${siteOrigin()}${path}`;
 }
 
 /**

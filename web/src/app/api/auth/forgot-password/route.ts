@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       const first = parsed.error.errors[0];
       return NextResponse.json({ error: first?.message ?? 'Invalid input' }, { status: 400 });
     }
-    const { email } = parsed.data;
+    const { email, client } = parsed.data;
     await dbConnect();
     const user = await User.findOne({ email });
     const message = 'If an account exists with this email, you will receive a password reset link.';
@@ -35,7 +35,8 @@ export async function POST(req: Request) {
     user.passwordResetToken = passwordResetToken;
     user.passwordResetExpires = passwordResetExpires;
     await user.save();
-    const resetUrl = `${APP_URL}/auth/reset-password?token=${encodeURIComponent(passwordResetToken)}`;
+    const appParam = client === 'app' ? '&app=1' : '';
+    const resetUrl = `${APP_URL}/auth/reset-password?token=${encodeURIComponent(passwordResetToken)}${appParam}`;
     await sendPasswordResetEmail(user.email, user.name, resetUrl).catch((e) =>
       console.error('[forgot-password] send failed:', e)
     );

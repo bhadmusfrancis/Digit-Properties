@@ -14,12 +14,16 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { getApiUrl } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { HeartButton } from '../../components/HeartButton';
+import { VideoGallery } from '../../components/listing/VideoGallery';
+import { OffersCard } from '../../components/listing/OffersCard';
+import { ReviewsCard } from '../../components/listing/ReviewsCard';
+import { SimilarListings } from '../../components/listing/SimilarListings';
 import { colors, radius } from '../../lib/theme';
+import { useAppSafeArea } from '../../lib/safe-area';
 import {
   formatBedsBaths,
   formatLocation,
@@ -39,7 +43,7 @@ export default function ListingDetailScreen() {
   const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : '';
   const router = useRouter();
   const { token, user } = useAuth();
-  const insets = useSafeAreaInsets();
+  const { top: insetTop, bottom: insetBottom } = useAppSafeArea();
   const [listing, setListing] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +73,11 @@ export default function ListingDetailScreen() {
   }, [id]);
 
   useEffect(() => {
+    if (!id) return;
+    fetch(getApiUrl(`listings/${id}/view`), { method: 'POST' }).catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
     if (!id || !token) return;
     fetch(getApiUrl(`listings/${id}/contact`), {
       headers: { Authorization: `Bearer ${token}` },
@@ -95,10 +104,11 @@ export default function ListingDetailScreen() {
   const images = rawImages.map((img) => img?.url ?? '').filter(Boolean);
   const contactPhone = contact?.agentPhone || '';
   const contactName = contact?.agentName || '';
-  const createdById =
+  const createdBy =
     listing?.createdBy && typeof listing.createdBy === 'object'
-      ? String((listing.createdBy as { _id?: string })._id || '')
-      : '';
+      ? (listing.createdBy as { _id?: string; name?: string; image?: string; isVerifiedAccount?: boolean })
+      : null;
+  const createdById = createdBy?._id ? String(createdBy._id) : '';
   const isOwner = !!user?.id && !!createdById && user.id === createdById;
   const title = (listing?.title as string) || 'Listing';
   const listingType = listing?.listingType as string;
@@ -209,7 +219,7 @@ export default function ListingDetailScreen() {
               )
             )}
           </ScrollView>
-          <View style={[styles.overlayBar, { top: insets.top + 8 }]}>
+          <View style={[styles.overlayBar, { top: insetTop + 8 }]}>
             <Pressable style={styles.round} onPress={() => router.back()} accessibilityLabel="Back">
               <Ionicons name="chevron-back" size={22} color={colors.ink} />
             </Pressable>
@@ -265,6 +275,15 @@ export default function ListingDetailScreen() {
           <Text style={styles.views}>
             {viewCount} view{viewCount !== 1 ? 's' : ''} · {likeCount} save{likeCount !== 1 ? 's' : ''}
           </Text>
+          {createdById ? (
+            <Pressable style={styles.authorRow} onPress={() => router.push(`/authors/${createdById}`)}>
+              <Text style={styles.authorName} numberOfLines={1}>
+                {createdBy?.name || 'Lister'}
+                {createdBy?.isVerifiedAccount ? ' ✓' : ''}
+              </Text>
+              <Text style={styles.authorLink}>View profile →</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <View style={styles.card}>
@@ -284,6 +303,31 @@ export default function ListingDetailScreen() {
             </View>
           </View>
         ) : null}
+
+        <VideoGallery videos={Array.isArray(listing.videos) ? (listing.videos as { url?: string }[]) : []} />
+
+        <OffersCard
+          listingId={id}
+          token={token}
+          isOwner={isOwner}
+          onNeedAuth={() => router.push('/auth/signin')}
+        />
+
+        {isOwner && (listing.status as string) === 'active' ? (
+          <Pressable style={styles.boostBtn} onPress={() => router.push(`/dashboard/boost?listingId=${id}`)}>
+            <Text style={styles.boostBtnText}>Boost this listing</Text>
+          </Pressable>
+        ) : null}
+
+        <ReviewsCard
+          listingId={id}
+          revieweeId={createdById}
+          canReview={!isOwner && !!(listing.soldAt || listing.rentedAt)}
+          token={token}
+          onNeedAuth={() => router.push('/auth/signin')}
+        />
+
+        <SimilarListings listingId={id} />
 
         <Pressable
           style={styles.listCta}
@@ -308,7 +352,7 @@ export default function ListingDetailScreen() {
         </Pressable>
       </ScrollView>
 
-      <View style={[styles.cta, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.cta, { paddingBottom: Math.max(insetBottom, 12) }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>
@@ -440,6 +484,31 @@ const styles = StyleSheet.create({
   stat: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statText: { fontSize: 14, fontWeight: '600', color: colors.body },
   views: { fontSize: 13, color: colors.faint, marginTop: 12 },
+  authorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  authorName: { fontSize: 14, fontWeight: '600', color: colors.ink, flex: 1 },
+  authorLink: { fontSize: 13, fontWeight: '600', color: colors.primary },
+  boostBtn: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    alignItems: 'center',
+    backgroundColor: colors.card,
+  },
+  boostBtnText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
   card: {
     marginHorizontal: 16,
     marginTop: 16,

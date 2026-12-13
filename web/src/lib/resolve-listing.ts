@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { dbConnect } from '@/lib/db';
 import { ensureUniqueListingSlug } from '@/lib/listing-slug';
 import { getListingPathSegment } from '@/lib/listing-path';
+import { findDeletedListingPathRedirect } from '@/lib/listing-path-redirect';
 import Listing, { type IListing } from '@/models/Listing';
 
 type ListingLean = IListing & { _id: mongoose.Types.ObjectId; slug?: string };
@@ -26,8 +27,6 @@ export async function findListingByPublicParam(param: string): Promise<FindListi
   const byPreviousSlug = await Listing.findOne({ previousSlugs: trimmed }).lean();
   if (byPreviousSlug) return { type: 'listing', listing: byPreviousSlug as ListingLean };
 
-  // Deleted / unknown segments: 404 (not soft-redirect to /listings or location pages).
-  // Soft redirects inflated GSC "Page with redirect" and wasted crawl budget.
   return { type: 'gone' };
 }
 
@@ -57,6 +56,10 @@ export async function resolveListingPublicSegment(param: string): Promise<{
 }> {
   const found = await findListingByPublicParam(param);
   if (found.type === 'gone') {
+    const tombstone = await findDeletedListingPathRedirect(param);
+    if (tombstone && tombstone !== `/listings/${param.trim()}`) {
+      return { shouldRedirect: true, redirectTo: tombstone };
+    }
     return { shouldRedirect: false, gone: true };
   }
 

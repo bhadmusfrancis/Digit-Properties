@@ -12,7 +12,7 @@ import {
   listingFingerprint,
   hasResolvableMedia,
   looksLikeListingFromClean,
-  uploadListingMediaToCloudinary,
+  uploadListingMediaToCf,
   isDuplicateOfCanonical,
   MEDIA_EXT,
   tsTagFromDate,
@@ -86,12 +86,7 @@ async function main() {
   const mongoose = (await import('mongoose')).default;
   const Listing = (await import('../src/models/Listing')).default;
   const User = (await import('../src/models/User')).default;
-  const cloudinary = (await import('cloudinary')).v2;
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
+
 
   const raw = readFileSync(path.join(MARKET1, 'chat.txt'), 'utf8');
   const all = splitChatMessages(raw).map((full, index) => {
@@ -184,7 +179,7 @@ async function main() {
       }
       try {
         console.log(`  uploading ${fname}…`);
-        const up = await uploadListingMediaToCloudinary(cloudinary, localPath, kind);
+        const up = await uploadListingMediaToCf(localPath, kind);
         if (kind === 'image') images.push(up);
         else videos.push(up);
       } catch (e) {

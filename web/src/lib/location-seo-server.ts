@@ -3,9 +3,14 @@ import Listing from '@/models/Listing';
 import { LISTING_STATUS } from '@/lib/constants';
 import { slugify } from '@/lib/slugify';
 import {
+  buildLocationLandingMetadata,
+  buildLocationLandingPath,
+  locationLandingRequestPath,
+  parseLocationLandingRest,
   resolveCityFromSlug,
+  resolveStateFromSlug,
   resolveSuburbFromSlug,
-  slugToDisplayName,
+  type LocationLandingParams,
   type ResolvedPlace,
 } from '@/lib/location-seo';
 
@@ -89,9 +94,85 @@ export async function resolvePlaceForLanding(
     };
   }
 
-  const label = slugToDisplayName(placeSlug);
-  if (label.length >= 2) {
-    return { placeName: label, city: label };
-  }
   return null;
+}
+
+export type ResolvedLocationLanding =
+  | { type: 'gone' }
+  | { type: 'redirect'; to: string }
+  | {
+      type: 'ok';
+      landing: LocationLandingParams;
+      path: string;
+      meta: ReturnType<typeof buildLocationLandingMetadata>;
+      listingCount: number;
+    };
+
+async function emptyLocationFallbackPath(landing: LocationLandingParams): Promise<string> {
+  if (landing.listingType || landing.city || landing.suburb) {
+    const stateCount = await countActiveListingsForLanding({ state: landing.state });
+    if (stateCount > 0) return buildLocationLandingPath(landing.state);
+  }
+  return '/listings';
+}
+
+/**
+ * Resolve a location landing URL to a 200 page, a single-hop 301, or 404.
+ * Alias slugs (abuja→fct, sale→for-sale) and empty markets redirect instead of
+ * serving duplicate/thin 200s that Google reports as soft 404s or canonical conflicts.
+ */
+export async function resolveLocationLandingRequest(
+  stateSlug: string,
+  rest?: string[]
+): Promise<ResolvedLocationLanding> {
+  const state = resolveStateFromSlug(stateSlug);
+  if (!state) return { type: 'gone' };
+
+  const parsed = parseLocationLandingRest(rest);
+  if (parsed === null) return { type: 'gone' };
+
+  let landing: LocationLandingParams = {
+    state,
+    placeName: state === 'FCT' ? 'Abuja (FCT)' : state,
+    listingType: parsed.listingType,
+  };
+
+  if (parsed.city) {
+    const place = await resolvePlaceForLanding(state, parsed.city);
+    if (!place) return { type: 'gone' };
+    landing = {
+      state,
+      placeName: place.placeName,
+      city: place.city,
+      suburb: place.suburb,
+      listingType: parsed.listingType,
+    };
+  }
+
+  const canonicalPath = buildLocationLandingPath(state, {
+    city: landing.suburb ? undefined : landing.city,
+    suburb: landing.suburb,
+    listingType: landing.listingType,
+  });
+
+  const listingCount = await countActiveListingsForLanding({
+    state: landing.state,
+    city: landing.city,
+    suburb: landing.suburb,
+    listingType: landing.listingType,
+  });
+
+  const requested = locationLandingRequestPath(stateSlug, rest);
+  const dest = listingCount > 0 ? canonicalPath : await emptyLocationFallbackPath(landing);
+  if (dest !== requested) {
+    return { type: 'redirect', to: dest };
+  }
+
+  return {
+    type: 'ok',
+    landing,
+    path: canonicalPath,
+    meta: buildLocationLandingMetadata(landing),
+    listingCount,
+  };
 }

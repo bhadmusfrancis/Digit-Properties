@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { colors, radius } from '../../lib/theme';
+import { useAppSafeArea } from '../../lib/safe-area';
 
 type ConversationRow = {
   _id: string;
@@ -17,7 +17,7 @@ type ConversationRow = {
 };
 
 export default function MessagesInboxScreen() {
-  const insets = useSafeAreaInsets();
+  const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
   const { token } = useAuth();
   const [rows, setRows] = useState<ConversationRow[]>([]);
@@ -49,7 +49,7 @@ export default function MessagesInboxScreen() {
 
   if (!token) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
+      <View style={[styles.center, { paddingTop: insetTop }]}>
         <Text style={styles.error}>Sign in to view messages.</Text>
         <Pressable onPress={() => router.push('/auth/signin')}>
           <Text style={styles.link}>Sign in</Text>
@@ -59,7 +59,7 @@ export default function MessagesInboxScreen() {
   }
 
   return (
-    <View style={[styles.flex, { paddingTop: insets.top }]}>
+    <View style={[styles.flex, { paddingTop: insetTop }]}>
       <View style={styles.head}>
         <Pressable onPress={() => router.back()} style={styles.back}>
           <Ionicons name="chevron-back" size={22} color={colors.ink} />

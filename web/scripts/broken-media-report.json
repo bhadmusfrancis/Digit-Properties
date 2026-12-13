@@ -1,0 +1,2252 @@
+{
+  "generatedAt": "2026-12-01T12:23:14.965Z",
+  "apply": true,
+  "listings": [
+    {
+      "_id": "69c006e17f56c6aaa1fee30c",
+      "title": "3 Bed Apartment at Oregun, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192356/listings/plemnilwppnic5fo3yzx.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006d77f56c6aaa1fee309",
+      "title": "4 Bed Maisonette at Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192346/listings/sujuh44scbqserh72qun.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006c97f56c6aaa1fee2fb",
+      "title": "4 Bed Duplex at Life Camp, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192332/listings/u6osdqrsferhwwlajvjn.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006d17f56c6aaa1fee300",
+      "title": "4200 sqm Apartment at Admiralty Way, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192340/listings/p4c4mqrbcan9yzhchfyk.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006d57f56c6aaa1fee306",
+      "title": "Semi detached at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192344/listings/wmnz1i3ztkwzn3otc5kt.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006e37f56c6aaa1fee30f",
+      "title": "3 Bed Maisonette at Lekki Phase 1, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192358/listings/y1phfvcagrzh0hnmxpec.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006e57f56c6aaa1fee312",
+      "title": "5 Bed Duplex at Lekki Phase 1, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192360/listings/fdqlskrjinykkmgz6jua.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006d37f56c6aaa1fee303",
+      "title": "5 Bed Terrace at Banana Island, Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192342/listings/ajy1cn7nard1vw5dwmva.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006f07f56c6aaa1fee315",
+      "title": "4850 sqm Land at Lakowe, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192370/listings/fryjiheqawydmguqoiqb.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c006f67f56c6aaa1fee318",
+      "title": "183 sqm Land at Maryland, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192377/listings/dzfpyo6pztwx1yumvvwl.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007057f56c6aaa1fee323",
+      "title": "4 Bed Bungalow at Ikorodu, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192392/listings/vervklddvftf6dwqgfkb.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c0070c7f56c6aaa1fee326",
+      "title": "660 sqm Land at Ikotun, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192398/listings/ujf8zezxrjbwx4rkfcdd.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007197f56c6aaa1fee329",
+      "title": "3 Bed House at Igando, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192411/listings/arns0vgkdmy70ii2dkgk.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c0073d7f56c6aaa1fee368",
+      "title": "4 Bed Duplex at Lekki, Epe, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192448/listings/bmg5ahvldeanonsz2aph.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007647f56c6aaa1fee376",
+      "title": "4 Bed Semi detached at Ajah, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192487/listings/zebyfuvti0cupeanhevs.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007277f56c6aaa1fee34c",
+      "title": "2 Bed House at Igando, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192425/listings/sav4udojeheti6bnr2x4.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c0073f7f56c6aaa1fee373",
+      "title": "370 sqm 4 Bed Duplex at Sangotedo, Ajah, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192450/listings/ogcqsgkzokdrfq6ulxjg.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007787f56c6aaa1fee38b",
+      "title": "4 Bed Semi detached at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192506/listings/mduqdchdklaswshwoxsd.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007877f56c6aaa1fee3c1",
+      "title": "Duplex at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192522/listings/xziouzlxqsr2rvyu09qv.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007a27f56c6aaa1fee3ef",
+      "title": "Hotel at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192549/listings/s2qdqub1mynsjqilz3bx.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007907f56c6aaa1fee3e2",
+      "title": "1600 sqm Land at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192532/listings/hz5tezlhm6tujdy72lq4.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007a47f56c6aaa1fee3f2",
+      "title": "2 Bed Apartment at Life Camp, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774192551/listings/uq4dhoshjhhgyep2h1ob.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69c007c87f56c6aaa1fee3f5",
+      "title": "3 Bed Semi detached at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774192587/listings/syzxzqrxntjwhz8xyip6.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8bdbf11cc3b4e222a1f0",
+      "title": "7 Bed Terrace at Banana Island, Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774881758/listings/og2xgnatp09of5qasnrm.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8e03f11cc3b4e222a2fc",
+      "title": "Mini flat at Ibeju Lekki, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774882310/listings/ydcicsrayxo4al7ufsfn.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8e58f11cc3b4e222a324",
+      "title": "3 Bed Apartment at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774882395/listings/lty15elkilb8dxzzrwpn.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8e5bf11cc3b4e222a32e",
+      "title": "Duplex at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774882398/listings/cszretiz25w8fbdclpct.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8e8ff11cc3b4e222a344",
+      "title": "4 Bed Duplex at Ogba, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774882450/listings/z4bmrw165slacf6s9yiy.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8f24f11cc3b4e222a3e7",
+      "title": "490 sqm 5 Bed House at Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774882599/listings/mlqgwppjftttw6xndrdg.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8f55f11cc3b4e222a403",
+      "title": "5 Bed Semi detached at Lekki, Ajah, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774882645/listings/tplkizaftdmwo8sn43ew.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca8f5c86803aa78fcf7819",
+      "title": "4 Bed Terrace at Lafiaji, Lagos Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774882653/listings/bwohw2ulhxixxt6qgc5o.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca90c786803aa78fcf7851",
+      "title": "2 Bed House at Ogun",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774883017/listings/qjyfc6ewwlvpwghkhe3c.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca92e386803aa78fcf789b",
+      "title": "1600 sqm Land at Bourdillon, Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774883558/listings/cj0lkeemlzjkardzii4n.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca976c86803aa78fcf7915",
+      "title": "Bungalow at Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774884720/listings/lxalwlgqxto5tclpqzi3.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca977486803aa78fcf7919",
+      "title": "3 Bed House at Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774884728/listings/ubkgxrnrbbyh5indilbo.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca97ff86803aa78fcf7944",
+      "title": "5 Bed Duplex at GRA Ikeja, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774884866/listings/vqtpltuyebowz7zgu3l5.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca980186803aa78fcf7948",
+      "title": "320 sqm 3 Bed Mini flat at Ojota, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774884868/listings/plp9qvwm15ymgvxhelob.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca998186803aa78fcf7959",
+      "title": "1600 sqm 3 Bed Mini flat at Maryland, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774885253/listings/wgs7rgiq0mu42alkc88x.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9b0286803aa78fcf79e4",
+      "title": "Apartment at Ajao Estate, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774885637/listings/ajjogwtjirfr6wevyztt.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9d6886803aa78fcf7a17",
+      "title": "Mini flat at Makoko, Yaba, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774886249/listings/y9cq5i4msq28h99348q1.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9e5586803aa78fcf7a50",
+      "title": "3 Bed Penthouse at Lekki Phase 1, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1774886488/listings/hi8yd5uudifq8l1udr0a.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9e97d0ef48b6aa7388ff",
+      "title": "5 Bed Duplex at Rivers",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774886553/listings/olqfbngahfwgvo87oy16.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9eead0ef48b6aa73890a",
+      "title": "4 Bed Semi detached at Rivers",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774886637/listings/inppuo4yfg6krzu7xqik.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ca9f20d0ef48b6aa73890e",
+      "title": "312 sqm 2 Bed House at Ketu, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1774886690/listings/rd6elgyfotdm8hu3zlrt.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69cca09e66c6434a2edbd7f8",
+      "title": "3 Bed Apartment at Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775018098/listings/x2twcsflnmfc0tombrty.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d1f1ee757c2f76898e6ac7",
+      "title": "6 Bed House & Duplex at Chevron, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1775369632/listings/r0nfp4ad0uk7ofqtw2li.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d2016b5337f39c069d12c9",
+      "title": "700 sqm Land at Ikolaba, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775370593/listings/dezivp8xsgqv9rtprf5i.png",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d204a4aed1291e8e7548a0",
+      "title": "3 Bed Apartment & House at Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1775371418/listings/k2n5aafuywcd4lirr0hd.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d4c2dd18801d517162db22",
+      "title": "4 Bed Penthouse & House at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1775551185/listings/dckklhuow20kfcmvx1j0.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d4bfc04cf0a8b7512b745c",
+      "title": "5 Bed Duplex & House at Orchid Road, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1775550378/listings/tmlrza1sem1uic10ymfp.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69d4c5c4b261e400c1470af7",
+      "title": "4 Bed Duplex at Orchid Road, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1775551976/listings/e14pfiyy6wja4zmqog1v.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69dbcc28e603e0b3ce4e5c71",
+      "title": "4 Bed Apartment at Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776012319/listings/jq2tm3vfahokhf5xtvia.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e318724fe0c4e5403a750f",
+      "title": "1300 sqm Commercial & Event center at Benin City, Edo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776490598/listings/uyzafjacjb7ndrrsb68m.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69dd23b085dff1d7febde0c5",
+      "title": "6 Bed Duplex & Penthouse at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776100259/listings/bza46ryyz50pd1p3bcxw.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e31d79bd157acb4a3d7864",
+      "title": "4 Bed Apartment & Terrace at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776491890/listings/mcci9jazroqonuz9jiun.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e31ff7f915f5f597b48e82",
+      "title": "5 Bed Duplex & House at Admiralty Way, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776492517/listings/lp511wq6635wbp2iqn6i.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e321db8a7258e541a4a2dc",
+      "title": "3 Bed Apartment & Terrace at Admiralty Way, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776493013/listings/gu170yz2k4yyhre8jdmn.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e324616f0caadcfc5f2cc5",
+      "title": "4 Bed Terrace & Duplex at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776493661/listings/fwbulqmnesbvpofpfkk5.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e9b5698c31278a16af1e8b",
+      "title": "500 sqm Land at Oke Padre, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776923989/listings/kxb5iv9gzurb17d3ddij.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e9b087efae0a882f515fb0",
+      "title": "1895 sqm House & Commercial at Ring Road, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776922743/listings/bs4dlc9gcxliolnc32jx.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e9ba23c7bb8e1c68e8002b",
+      "title": "Commercial & Office at New Garage, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776925210/listings/nnvkbmjqdnipha6tdijp.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e9c3ac858d7c23919a48fd",
+      "title": "5 Bed Duplex at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776927636/listings/i5v426ozakpyhja8xjdn.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e9ce345a00c68b192c9e7b",
+      "title": "500 sqm Commercial & Land at Oke Ado, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1776930310/listings/xiw03fmlz66ljd4gpjg5.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ec958283a328e75ab14ecc",
+      "title": "1200 sqm Land & Commercial at Opebi Road, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777112443/listings/u3molni3fknexasifrrx.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ec9ab940ed46fbfecf226f",
+      "title": "50 Bed House at Banana Island, Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777113780/listings/r0zyojbku6b0j8gzyw5h.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ec9bf43d529f33feb4016a",
+      "title": "Apartment & Duplex at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777114094/listings/el8il7ph7saxzis7r0fr.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69ec9f4340ed46fbfecf22ba",
+      "title": "4000 sqm Commercial at Amuwo Odofin, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777114939/listings/fotpblchafhloghzuiim.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69eca03b40ed46fbfecf22e3",
+      "title": "1000 sqm Land & Commercial at Ibeju Lekki, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777115192/listings/rssliawqsgqiv4urax7m.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69eca1d0a76dff29ca8cc515",
+      "title": "3 Bed Apartment & House at Ijaiye, Clem Road, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777115593/listings/wfnkimot0lyjfiwmla40.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69cf651cea1049d6cdcb41a6",
+      "title": "5 Bed Duplex at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218474/listings/iyawiq7rjvpazv6fowo9.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218480/listings/vt9fs7kdvexsy8fg22dq.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218483/listings/mt1sarsl8ausjg3jwasr.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218487/listings/fkmbomw8hwpilkrljxaj.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218490/listings/ij8gqspbwkryvvvgkzh7.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218493/listings/msm9u4m8vm4o6pehxwjs.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218495/listings/fkyiyjglrvu7syv0mg5v.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218497/listings/jbb1zs4lu0lxurer3yko.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218499/listings/jpfkxmpp7q03yxx3ezkn.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1775218502/listings/zg4mgh6ann8rys3aifuh.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 10,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69eca808a4eb1f0b6696e803",
+      "title": "2000 sqm 6 Bed Duplex & Terrace at Ojodu Berger, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777117185/listings/xpuo2tajdszeorfke23j.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69f833d0f7bd7feb4bd62e20",
+      "title": "3 Bed Apartment at Oluyole Estate, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777873844/listings/il2mbrpkli0qhqcjafow.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1777873855/listings/phhiun8mlyicg5bwufzf.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 2,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a04c0e0eb49ae8c98152696",
+      "title": "2 Bed Apartment at Ring Road, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1778696409/listings/ibaxmnhfn1w1hzhgp7wa.mov",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c3bd1ea9d263fe9bf95fe",
+      "title": "4 Bed Terrace at Ilasan, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779186659/listings/ixlwkggjeltonfvvmeie.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69dbca6d2d636e7fee3ed24d",
+      "title": "6 Bed Duplex & Penthouse at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011854/listings/kt7m3l6rpz3ihjqay5ln.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011855/listings/fobngi35abfnfdovlld6.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011856/listings/gg1zynfeshae3u4mekcc.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011858/listings/h9cc2nmvcxi7weltc5kh.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011859/listings/cgiintzv2togszq6kagx.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011861/listings/n5r9xyh1jyjrolwnz9p1.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011862/listings/tcpbqlwntqes9ktqf1fr.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011863/listings/ckxx7ql0xxyo8vvapokr.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011864/listings/pcfsgyss1ludtm1ojble.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776011866/listings/ksrhoqyz5nqqrsu7s0oh.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 10,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69eca34f40ed46fbfecf2320",
+      "title": "648 sqm 3 Bed Apartment & House at Sagamu Road, Ikorodu, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777115904/listings/oowqdqkh78mu5w2fqas9.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777115906/listings/yikztzrxm7ywcolzsxoj.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777115950/listings/cn3b95xvp42wywqys0ek.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1777115952/listings/qzih4znj93gnu1pvfghk.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 4,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "69e31aeb601b707fc35dc55c",
+      "title": "5 Bed Duplex & House at Ikota, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491213/listings/zf4zn0nkzjql8ijdueir.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491215/listings/nrwhznzad8dw03igqvbk.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491217/listings/y5zgipd18vnequcckuni.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491219/listings/rlyhdgnzh1bmf6xxwdcf.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491220/listings/riiyjltnocfkgwpvljhu.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491222/listings/niqjvnotb2hudmz0m6uv.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491223/listings/zwpw6unrdp612zwalzv6.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491225/listings/b7cruncpkn4efwodyktu.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491227/listings/jo8g8boiixvsrlpaix9y.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1776491229/listings/tkqtaqs0fvtewwiwwbpl.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 10,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c3e41ea9d263fe9bf961e",
+      "title": "2 Bed Apartment at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779187283/listings/k5fbkndfnd45v6liecsh.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c3de8ea9d263fe9bf9612",
+      "title": "4 Bed Duplex at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779187194/listings/dvl5jsifblngijcmrlzk.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c3f38ea9d263fe9bf962e",
+      "title": "216 sqm Land at Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779187530/listings/hfhxf7zdydtccifrtiii.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4188ea9d263fe9bf967e",
+      "title": "4 Bed Duplex at Isheri-Oshun, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779188122/listings/dmcd9ucezelf6tbdaeuy.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4189ea9d263fe9bf9682",
+      "title": "1 Bed Apartment at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779188124/listings/xakn3nusvguvpgept7vm.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c418cea9d263fe9bf9686",
+      "title": "4 Bed Duplex at Osapa London, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779188126/listings/igv51isic5wtp7r8iz3y.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c41daea9d263fe9bf968e",
+      "title": "2400 sqm Land at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779188204/listings/lorwvbyz0ru6qmui7qvf.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4396ea9d263fe9bf96ca",
+      "title": "Commercial at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779188648/listings/rcfp0r1pv38gkbeuauyp.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c456eea9d263fe9bf9756",
+      "title": "8500 sqm Studio at Ikeja GRA, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779189121/listings/m4c3ph6qofsoqxh1vi58.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45d6ea9d263fe9bf9766",
+      "title": "630 sqm 2 Bed House at Command, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189224/listings/pj7smhbsvwznrijzmumv.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45d9ea9d263fe9bf976e",
+      "title": "646 sqm 4 Bed Mini flat at Isolo, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189227/listings/rlvrwqiwwxui2lsh9of4.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45dbea9d263fe9bf9772",
+      "title": "5 Bed Duplex at Adeniyi Jones, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189230/listings/sksefuxsnztrrtyvu8r5.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45d7ea9d263fe9bf976a",
+      "title": "7 Bed House at Allen Avenue, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189226/listings/gaqrrtirmdq4mpderyjz.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45e1ea9d263fe9bf977e",
+      "title": "Terrace at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189235/listings/vvhekrgzyxquyjduggwa.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45ddea9d263fe9bf9776",
+      "title": "4397 sqm Office at Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189231/listings/j9gg8u8shrgdpkxn1laz.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c45e3ea9d263fe9bf9782",
+      "title": "Duplex at Gbagada, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189237/listings/r3xl34gxxeoxn3uobsyo.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4617ea9d263fe9bf9786",
+      "title": "5 Bed Duplex at Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779189288/listings/rdgqy0ljet5gbdz11hup.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4618ea9d263fe9bf978a",
+      "title": "530 sqm 3 Bed House at Surulere, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779189291/listings/vi9g6mim3rl7zaimuyhn.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c4657ea9d263fe9bf97ae",
+      "title": "406 sqm Land at Iwaya, Yaba, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779189353/listings/khrapcz137bnkddqrgrb.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0c46a7ea9d263fe9bf97b6",
+      "title": "4 Bed Semi detached at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779189433/listings/enxrdekbsbazvvzjs1a4.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef6e56a958091a9fd494f",
+      "title": "2 Bed House at Port Harcourt, Rivers",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779365605/listings/ptmcaiyqgaeqnwqqw8dq.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef6e76a958091a9fd4953",
+      "title": "330 sqm Land at Ojodu Berger, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779365608/listings/k6gzfph8dunnt1n47mwl.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef6f66a958091a9fd4957",
+      "title": "Land at Ipaja, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779365623/listings/trkqm1r747azousczu7w.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef7ed6a958091a9fd495b",
+      "title": "4019 sqm Mixed use at Alausa, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779365871/listings/so04wkbpm0lmjhef21zb.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef8a76a958091a9fd495f",
+      "title": "3 Bed Duplex at Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779366055/listings/p58f0j479domdvwcxpi9.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efa7f6a958091a9fd4967",
+      "title": "Bungalow at Abeokuta, Ogun",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779366529/listings/lbcp5k3rngckkeiah6c2.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0ef9436a958091a9fd4963",
+      "title": "400 sqm Duplex at Fagba, Agege, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779366212/listings/y8oyqdtt2ej7onrkmjp5.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efbd76a958091a9fd496f",
+      "title": "3 Bed House at Command, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779366872/listings/fgnciazrvrllmz5bfaqu.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efb416a958091a9fd496b",
+      "title": "2 Bed Duplex at Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779366721/listings/u0jxk8nh7ylq2s8y1irf.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efcd96a958091a9fd497b",
+      "title": "2 Bed Apartment at Awoyaya, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779367131/listings/rxeg27pkhzi0ameklkzs.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efccf6a958091a9fd4973",
+      "title": "2 Bed Apartment at Ado-Odo, Ota, Ogun",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779367119/listings/wxx7dcqm1woooy36mtg0.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efd786a958091a9fd4983",
+      "title": "600 sqm Land at Lugbe, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779367289/listings/t4clxofpbjs2vmz72byn.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efd186a958091a9fd497f",
+      "title": "3 Bed Terrace at Wuye, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779367193/listings/vko9of9fobp9gftuiqdh.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efe616a958091a9fd498b",
+      "title": "4 Bed Semi detached at Lekki, Ajah, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779367521/listings/x81tkjd8u6fd6mbyr0wt.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f61351113e851332d8112",
+      "title": "2 Bed House at Alakuko, Agege, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779392822/listings/sqr48ew8rahhgzpuamf0.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f614c1113e851332d8122",
+      "title": "Land at Abia",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779392846/listings/wmx92s99napkvv3xnt2y.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f60de1113e851332d810e",
+      "title": "Warehouse at Sango, Ota, Ogun",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779392735/listings/aoecsjeqmzqcteggi76o.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f614a1113e851332d811e",
+      "title": "1588 sqm Land at Katampe, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779392844/listings/a8vxm7ehqypihk2hpcmu.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0efdd26a958091a9fd4987",
+      "title": "400 sqm 4 Bed Duplex at Lugbe, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779367379/listings/nwiahwsszzurdbjl3gk8.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f61651113e851332d8126",
+      "title": "Land at Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1779392870/listings/bndc0baqmbbtsfcrve7l.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a0f61661113e851332d812a",
+      "title": "5 Bed Duplex at Abayi, Aba, Abia",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1779392872/listings/hamutxkkpzi7ffitie0v.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a19b15b257094fe9e1cb131",
+      "title": "3 Bed Apartment at Sangotedo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1780068697/listings/vsclxmud0v3mn09adp3s.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a1c500aeb42ca377572a8cc",
+      "title": "5 Bed Duplex at Wuse, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1780240393/listings/d4rltfoakudpnmo9cvbb.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a1c500ceb42ca377572a8d1",
+      "title": "8 Bed Duplex at Wuse 2, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1780240394/listings/hpgmhaeosrmm0avqmkdt.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a2d6eb1c161e428d0a8eee4",
+      "title": "5000 sqm Shop at Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1781362354/listings/l2wfxbovkbk9hpyljpfe.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a2d7f12cf02adfe92a8f3b9",
+      "title": "1 sqm Land at Maitama, Abuja, FCT",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1781366547/listings/elhds4upxjze3ovyoycu.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a32c8fe779e5cd5ef2b3ada",
+      "title": "A block of flat consisting of 6 units 3-bedroom flat. Title: Deed of Assignment/Deed of Gift/Registered Conveyance",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1781713010/listings/oqfdrzfyziy2lj3jpsym.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a362530328c7f520ed6d717",
+      "title": "Approximately 4 hectares of natural land with Governor's Consent",
+      "status": "draft",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1781933343/listings/uahtu6traeuhvaqqigtf.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a37ed3635d57a71e63a733e",
+      "title": "455 sqm approximately, 3 Bed Apartment at Owutu /Isawo Road, Agric, Ikorodu, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782049826/listings/dcybdt29sd2ehufufgsn.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782049958/listings/pswshbwdf06gxbyyzbd8.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 2,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a37f4d7e5c2c4979895a8d8",
+      "title": "1000 sqm House for Sale – Ibeju lekki road, Sangotedo, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782051645/listings/rftj4lcclrkyewpxyizh.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782051733/listings/glzafpjgfbrfem5stnon.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782051816/listings/s2vfbhumprwc2xemmzbq.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782051891/listings/jzthet0olrpb6pv6fsqe.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1782051957/listings/xertsfydvltjhsv5bf5x.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 5,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a46928016d70f662704093c",
+      "title": "600 sqm Commercial at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1783009921/listings/e8haz9pl7pd1easqkijn.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61e8aa891b39857614fbb0",
+      "title": "Land at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1784801455/listings/dkd227tkwcownvoohqye.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61e8ae891b39857614fbb4",
+      "title": "4876 sqm Office at Ikoyi, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1784801459/listings/m5afy7wbsc5lrbegasrd.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61e8ce891b39857614fbc0",
+      "title": "Land at Lekki, Epe, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1784801490/listings/jkb0zbgdbv3390hfghzn.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61e8bd891b39857614fbbb",
+      "title": "6738 sqm Terrace at Abijo, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1784801474/listings/ymionxbcpzbcp7nulz7y.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61e90d891b39857614fbc4",
+      "title": "300 sqm 3 Bed Bungalow at Ajah, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1784801551/listings/whi3pei4usodrhdjxcax.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61ecfb891b39857614fc53",
+      "title": "2200 sqm 4 Bed Townhouse at Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1784802559/listings/pd1gpome52obtpkzh9wa.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61ed0d891b39857614fc57",
+      "title": "1300 sqm Apartment at Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1784802576/listings/rqgcsp9rd93aqnm5sfsr.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a61ed39891b39857614fc60",
+      "title": "8 Bed Penthouse at Alausa, Ikeja, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1784802619/listings/il2yv30wlghwqdmgr8a7.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a62a245c6ba1c914819c427",
+      "title": "4760 sqm Commercial at Lekki Epe Expressway, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1784848964/listings/ushgvs1lpx2bxtrldqer.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a6b4f19cb70b2adf1ab8856",
+      "title": "3 Bed Apartment at Ikotun, Alimosho, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1785417498/listings/isar9xlgdxp0ls32jgzx.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a7c08b49f6e28f3703e4172",
+      "title": "Good title and it also have an approval to build up to 6 floors",
+      "status": "draft",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786513575/listings/ygctnl19vikcks3y16x1.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a79de74893e09a8848c158b",
+      "title": "3-Bedroom Bungalow for Sale at Elebu, Ibadan, Oyo",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1786371528/listings/yoqpc4h1yolvjypqrssi.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a7c1320d747a882a8de8c3f",
+      "title": "3-Bedroom Apartment for Sale at Ikorodu, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786516205/listings/yqglld5kiwiogial3rid.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a7c184cbb5eb93440f7f2ba",
+      "title": "667 sqm House at Osapa, Lekki, Lagos – Joint Venture",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786517567/listings/t8d0zftbxojlvucxhwib.jpg",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6a7c3e5109c0a893ccf906ba",
+      "title": "4-Bedroom Apartment & Townhouse for Rent at Oniru Estate, Victoria Island, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527206/listings/jucn9zxyvkelnptni71s.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527208/listings/ox37fwuhbsncqottg4sq.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527210/listings/ultn0l09yseiwpx7g4gm.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527211/listings/rrogydyrgllk0otoahqz.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527213/listings/ynbkqsbxapxp9ni3qhbf.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527214/listings/hgop3jns2kxs5atyhwpe.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527216/listings/k1liy9fha4cek9qhfjlx.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527221/listings/wujxkthgmvynskcw5ckq.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527222/listings/ivwgmxqtpv3qtlngoayn.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1786527224/listings/tkqywjrveft1uzthqiys.jpg",
+          "verdict": "dead",
+          "status": 401
+        },
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/video/upload/v1786527235/listings/fcm9vm2fqsmbao2ifeyg.mp4",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 11,
+      "becomesNoMedia": true
+    },
+    {
+      "_id": "6aa6cce94488bd3334272862",
+      "title": "1263 sqm 2 Bed Apartment at Ikate, Lekki, Lagos",
+      "status": "active",
+      "media": [
+        {
+          "url": "https://res.cloudinary.com/dqlgypbby/image/upload/v1789340982/listings/social-generated/mx5wtd8t8nt4hhzbxm5p.png",
+          "verdict": "dead",
+          "status": 401
+        }
+      ],
+      "removed": 1,
+      "becomesNoMedia": true
+    }
+  ]
+}

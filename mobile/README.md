@@ -33,9 +33,35 @@ Apple Sign-In is available on iOS 13+ without extra env vars.
 
 - **iOS bundle ID:** `com.digitproperties.app`
 - **Android package:** `com.digitproperties.app`
-- **Privacy Policy:** https://www.digitproperties.com/privacy
-- **Terms:** https://www.digitproperties.com/terms
+- **Privacy Policy:** rendered in-app at Account → Privacy Policy (store metadata still uses https://www.digitproperties.com/privacy)
+- **Terms:** rendered in-app at Account → Terms of Service
 - **Account deletion:** in-app at Account → Delete account (App Store 5.1.1(v))
+
+## Standalone app flows
+
+Everything works inside the app — no screen sends the user to digitproperties.com:
+
+- **Forgot/reset password:** `/auth/forgot-password` emails a reset link (`client: 'app'` adds `app=1`); the web reset page hands back to `digitproperties://auth/reset-password?token=…`, or the link can be pasted in-app.
+- **Email verification:** signup/resend emails carry `app=1`; the verified redirect opens `digitproperties://auth/signin`.
+- **Terms / Privacy / Help / About:** native screens at `/legal/terms`, `/legal/privacy`, `/support` (posts to `/api/contact` with the auth token), `/about`.
+- **Links in trend articles:** digitproperties.com URLs are mapped to in-app routes; only external URLs open a browser.
+
+## Feature parity with the web app
+
+All dashboard features from the website exist natively in the app:
+
+- **Offers:** `/dashboard/offers` — inbox, counter, accept, decline, withdraw, maintain (`/api/dashboard/offers`).
+- **Alerts:** `/dashboard/alerts` — create/delete saved-search alerts; also reachable from Search → "Save alert" (`/api/alerts`).
+- **Payments / wallet:** `/dashboard/payments` — ad-credit balance, transactions, Paystack top-up (in-app browser → `digitproperties://payment-complete`), coupon redemption, card-payment history (`/api/me/wallet`, `/api/me/payments`).
+- **Plans & boost:** `/dashboard/plans` — subscription tiers via Paystack/Flutterwave; `/dashboard/boost?listingId=` — boost a listing with wallet credit or Paystack; also reachable per-listing under My listings (`/api/payments/subscription`, `/api/payments/boost`).
+- **Ads:** `/dashboard/ads` + `/dashboard/ads/new` — create paid placements with media upload, availability check, wallet/gateway payment (`/api/ads`, `/api/payments/ad`). The home feed renders the `home_featured` slot via `components/HomeFeaturedSlot.tsx`.
+- **Verification:** `/dashboard/apply` — verified individual / registered agent / developer request with document upload (`/api/verification/request`).
+- **Profile:** editable name/DOB/address, legal-acceptance prompt (`/api/me/accept-legal`), ID upload (`/api/me/id-confirm`), liveness selfie (`/api/me/liveness`).
+- **Listing import (BOT role):** `/dashboard/import` — paste WhatsApp-style text, parse, duplicate-check, create (`/api/listings/parse-from-text`, `/api/listings/check-duplicates`).
+- **Listing detail:** view tracking (`POST /api/listings/[id]/view`), video gallery (`expo-video`, falls back to in-app browser on older builds), author link, make-offer, reviews, similar listings.
+- **Author profiles:** `/authors/[id]` — bio, like toggle, listings, review stats.
+- **Payment return:** `/payment-complete` deep-link target for Paystack/Flutterwave callbacks (`client: 'app'` in payment API bodies).
+- **Admin:** `/admin/verification` (approve/reject), `/admin/ads` (moderation), `/admin/coupons`, `/admin/analytics`, `/admin/config`, `/admin/emails`, `/admin/trends` (list + editor), alongside the existing users/listings/claims screens.
 
 ## Production builds (EAS)
 

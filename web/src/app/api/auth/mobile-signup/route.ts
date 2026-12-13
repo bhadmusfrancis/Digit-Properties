@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       termsAcceptedAt: now,
       privacyAcceptedAt: now,
     });
-    const verifyUrl = `${APP_URL}/api/auth/verify-email?token=${encodeURIComponent(emailVerificationToken)}`;
+    const verifyUrl = `${APP_URL}/api/auth/verify-email?token=${encodeURIComponent(emailVerificationToken)}&app=1`;
     await sendVerificationEmail(email, name, verifyUrl).catch((e) =>
       console.error('[mobile-signup] verification email:', e)
     );

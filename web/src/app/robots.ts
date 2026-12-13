@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         '/auth/',
         '/api/',
         '/listings/new',
+        '/listings/*/edit',
       ],
     },
     sitemap: [`${base}/sitemap.xml`, `${base}/image-sitemap.xml`, `${base}/video-sitemap.xml`],

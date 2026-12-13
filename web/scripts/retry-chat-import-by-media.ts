@@ -11,7 +11,7 @@ import path from 'path';
 import {
   cleanBodyForParser,
   extractAttachmentFilenames,
-  uploadListingMediaToCloudinary,
+  uploadListingMediaToCf,
   hasResolvableMedia,
   looksLikeListingFromClean,
   parseMessageMeta,
@@ -97,12 +97,7 @@ async function main() {
   const { parseWhatsAppListingText } = await import('../src/lib/whatsapp-listing-parser');
   const { ensureUniqueListingSlug } = await import('../src/lib/listing-slug');
   const { prepareListingFieldsForSeo } = await import('../src/lib/listing-seo-prep');
-  const cloudinary = (await import('cloudinary')).v2;
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
+
 
   const mongoUri = mongoUriForConnect(process.env.MONGODB_URI || '');
   if (!mongoUri) {
@@ -226,7 +221,7 @@ async function main() {
       if (!kind) continue;
       const localPath = path.join(sourceDir, fname);
       try {
-        const up = await uploadListingMediaToCloudinary(cloudinary, localPath, kind);
+        const up = await uploadListingMediaToCf(localPath, kind);
         if (kind === 'image') images.push(up);
         else videos.push(up);
       } catch (e) {

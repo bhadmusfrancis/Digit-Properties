@@ -109,6 +109,21 @@ export default function DashboardScreen() {
                 <Text style={styles.statLabel}>Pending Claims</Text>
                 <Text style={styles.statLink}>Review</Text>
               </Pressable>
+              <View style={styles.adminGrid}>
+                {([
+                  ['/admin/verification', 'Verification'],
+                  ['/admin/ads', 'Ads'],
+                  ['/admin/coupons', 'Coupons'],
+                  ['/admin/analytics', 'Analytics'],
+                  ['/admin/emails', 'Emails'],
+                  ['/admin/trends', 'Trends'],
+                  ['/admin/config', 'Config'],
+                ] as const).map(([href, label]) => (
+                  <Pressable key={href} style={styles.adminChip} onPress={() => router.push(href as never)}>
+                    <Text style={styles.adminChipText}>{label}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           )}
 
@@ -131,6 +146,48 @@ export default function DashboardScreen() {
               </View>
               <Text style={styles.menuArrow}>→</Text>
             </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/offers')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Offers</Text>
+                <Text style={styles.menuSub}>Negotiate offers on your listings</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/alerts')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Saved alerts</Text>
+                <Text style={styles.menuSub}>Get notified about new matches</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/payments')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Payments</Text>
+                <Text style={styles.menuSub}>Ad credit wallet, top-ups, history</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/plans')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Plans</Text>
+                <Text style={styles.menuSub}>Upgrade your listing package</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/ads')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>My ads</Text>
+                <Text style={styles.menuSub}>Advertise on Digit Properties</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/apply')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Verification</Text>
+                <Text style={styles.menuSub}>Apply as agent, developer or individual</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
+            </Pressable>
             <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/claims')}>
               <View style={styles.menuCardLeft}>
                 <Text style={styles.menuTitle}>Pending Claims</Text>
@@ -140,6 +197,13 @@ export default function DashboardScreen() {
                 <Text style={styles.menuCount}>{stats?.claimsCount ?? 0}</Text>
                 <Text style={styles.menuArrow}>→</Text>
               </View>
+            </Pressable>
+            <Pressable style={styles.menuCard} onPress={() => router.push('/dashboard/import')}>
+              <View style={styles.menuCardLeft}>
+                <Text style={styles.menuTitle}>Import listing</Text>
+                <Text style={styles.menuSub}>Paste a WhatsApp message to auto-fill</Text>
+              </View>
+              <Text style={styles.menuArrow}>→</Text>
             </Pressable>
             <Pressable style={[styles.menuCard, styles.menuCardPrimary]} onPress={() => router.push('/listings/new')}>
               <View style={styles.menuCardLeft}>
@@ -206,6 +270,9 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#fff', padding: 16, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#e2e8f0' },
   linkText: { fontSize: 16, fontWeight: '500', color: SLATE_900 },
   linkArrow: { fontSize: 16, color: SLATE_400 },
+  adminGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  adminChip: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  adminChipText: { fontSize: 13, fontWeight: '600', color: TEAL },
   signOutBtn: { marginTop: 24, padding: 16, alignItems: 'center' },
   signOutText: { fontSize: 16, color: '#dc2626', fontWeight: '500' },
   bottomPad: { height: 40 },

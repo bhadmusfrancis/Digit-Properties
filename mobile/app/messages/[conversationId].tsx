@@ -11,11 +11,11 @@ import {
   Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { colors, radius } from '../../lib/theme';
+import { useAppSafeArea } from '../../lib/safe-area';
 
 type MessageRow = {
   _id: string;
@@ -33,7 +33,7 @@ export default function MessageThreadScreen() {
         ? params.conversationId[0]
         : '';
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const { top: insetTop, bottom: insetBottom } = useAppSafeArea();
   const { token, user } = useAuth();
   const [title, setTitle] = useState('Conversation');
   const [other, setOther] = useState('User');
@@ -93,7 +93,7 @@ export default function MessageThreadScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={8}
     >
-      <View style={[styles.head, { paddingTop: insets.top + 4 }]}>
+      <View style={[styles.head, { paddingTop: insetTop + 4 }]}>
         <Pressable onPress={() => router.back()} style={styles.back}>
           <Ionicons name="chevron-back" size={22} color={colors.ink} />
         </Pressable>
@@ -127,7 +127,7 @@ export default function MessageThreadScreen() {
         />
       )}
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.composer, { paddingBottom: Math.max(insetBottom, 12) }]}>
         <TextInput
           style={styles.input}
           value={body}

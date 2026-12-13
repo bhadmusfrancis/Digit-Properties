@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Listing = {
   _id: string;
@@ -16,6 +17,7 @@ type Listing = {
   boostPackage?: string;
   location?: { city?: string; state?: string };
   images?: Array<{ url: string }>;
+  videos?: Array<{ url: string }>;
 };
 
 function formatPrice(n: number, rentPeriod?: string) {
@@ -40,8 +42,8 @@ function sortListingRows(listings: Listing[], sortKey: SortKey, sortAsc: boolean
   copy.sort((a, b) => {
     switch (sortKey) {
       case 'image': {
-        const ha = a.images?.[0]?.url ? 1 : 0;
-        const hb = b.images?.[0]?.url ? 1 : 0;
+        const ha = a.images?.[0]?.url || a.videos?.[0]?.url ? 1 : 0;
+        const hb = b.images?.[0]?.url || b.videos?.[0]?.url ? 1 : 0;
         if (ha !== hb) return (ha - hb) * dir;
         return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
       }
@@ -177,12 +179,14 @@ export default function MyListingsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={[styles.header, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
-        <Pressable style={styles.addBtn} onPress={() => router.push('/listings/new')}>
-          <Text style={styles.addBtnText}>+ Add listing</Text>
-        </Pressable>
-      </View>
+      <ScreenHeader
+        title="My listings"
+        right={
+          <Pressable style={styles.addBtn} onPress={() => router.push('/listings/new')}>
+            <Text style={styles.addBtnText}>+ Add listing</Text>
+          </Pressable>
+        }
+      />
       {loading ? (
         <ActivityIndicator size="large" color="#0c4a6e" style={styles.loader} />
       ) : listings.length === 0 ? (
@@ -298,6 +302,9 @@ export default function MyListingsScreen() {
                   <View style={styles.actions}>
                     <Pressable onPress={() => router.push({ pathname: '/listings/[id]', params: { id: item._id } })}><Text style={styles.actionText}>View</Text></Pressable>
                     <Pressable onPress={() => router.push({ pathname: '/listings/[id]/edit', params: { id: item._id } })}><Text style={styles.actionText}>Edit</Text></Pressable>
+                    {item.status === 'active' ? (
+                      <Pressable onPress={() => router.push({ pathname: '/dashboard/boost', params: { listingId: item._id } })}><Text style={[styles.actionText, styles.actionBoost]}>Boost</Text></Pressable>
+                    ) : null}
                     <Pressable onPress={() => deleteListing(item._id, item.title, item.isBoosted)}><Text style={[styles.actionText, styles.actionDanger]}>Delete</Text></Pressable>
                   </View>
                 </View>
@@ -384,5 +391,6 @@ const styles = StyleSheet.create({
   pendingNote: { fontSize: 12, color: '#b45309', marginTop: 8 },
   actions: { flexDirection: 'row', gap: 16 },
   actionText: { fontSize: 14, color: '#0c4a6e', fontWeight: '500' },
+  actionBoost: { color: '#0d9488', fontWeight: '700' },
   actionDanger: { color: '#dc2626' },
 });

@@ -14,7 +14,7 @@ import {
 } from '@/lib/profile-picture-cooldown';
 
 const ME_SELECT =
-  'name email phone role subscriptionTier createdAt companyPosition verifiedAt phoneVerifiedAt identityVerifiedAt professionalVerifiedAt livenessVerifiedAt profileImageChangedAt profilePictureLocked firstName middleName lastName dateOfBirth address idFrontUrl idBackUrl idType idScannedData livenessCentreImageUrl image';
+  'name email phone role subscriptionTier createdAt companyPosition verifiedAt phoneVerifiedAt identityVerifiedAt professionalVerifiedAt livenessVerifiedAt profileImageChangedAt profilePictureLocked firstName middleName lastName dateOfBirth address idFrontUrl idBackUrl idType idScannedData livenessCentreImageUrl image termsAcceptedAt privacyAcceptedAt';
 
 export async function GET(req: Request) {
   try {
@@ -59,6 +59,8 @@ export async function GET(req: Request) {
       identityVerifiedAt: u.identityVerifiedAt != null ? (u.identityVerifiedAt instanceof Date ? u.identityVerifiedAt.toISOString() : u.identityVerifiedAt) : null,
       professionalVerifiedAt: u.professionalVerifiedAt != null ? (u.professionalVerifiedAt instanceof Date ? u.professionalVerifiedAt.toISOString() : u.professionalVerifiedAt) : null,
       livenessVerifiedAt: u.livenessVerifiedAt != null ? (u.livenessVerifiedAt instanceof Date ? u.livenessVerifiedAt.toISOString() : u.livenessVerifiedAt) : null,
+      termsAcceptedAt: u.termsAcceptedAt != null ? (u.termsAcceptedAt instanceof Date ? u.termsAcceptedAt.toISOString() : u.termsAcceptedAt) : null,
+      privacyAcceptedAt: u.privacyAcceptedAt != null ? (u.privacyAcceptedAt instanceof Date ? u.privacyAcceptedAt.toISOString() : u.privacyAcceptedAt) : null,
       profileImageChangedAt:
         u.profileImageChangedAt != null
           ? (u.profileImageChangedAt instanceof Date ? u.profileImageChangedAt.toISOString() : u.profileImageChangedAt)

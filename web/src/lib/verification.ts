@@ -76,6 +76,6 @@ export function shapePublicCreatedBy(createdBy: unknown): PublicCreatedBy | null
     name: typeof o.name === 'string' ? o.name : undefined,
     image: typeof o.image === 'string' ? o.image : undefined,
     role: vf.role || undefined,
-    isVerifiedAccount: isPublicVerifiedAccount(vf),
+    isVerifiedAccount: isPublicVerifiedAccount(vf) || hasBaseVerification(vf),
   };
 }

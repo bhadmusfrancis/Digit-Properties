@@ -1,15 +1,24 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { API_URL } from './api';
 
 WebBrowser.maybeCompleteAuthSession();
 
+type Extra = {
+  googleWebClientId?: string;
+  facebookAppId?: string;
+};
+
+const extra = (Constants.expoConfig?.extra ?? {}) as Extra;
+
+// Must be static `process.env.EXPO_PUBLIC_*` so babel-preset-expo inlines them in production.
 const GOOGLE_WEB_CLIENT_ID =
-  (typeof process !== 'undefined' && (process as any).env?.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) || '';
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || extra.googleWebClientId || '';
 const FACEBOOK_APP_ID =
-  (typeof process !== 'undefined' && (process as any).env?.EXPO_PUBLIC_FACEBOOK_APP_ID) || '';
+  process.env.EXPO_PUBLIC_FACEBOOK_APP_ID || extra.facebookAppId || '';
 
 export type SocialPayload =
   | { provider: 'google'; idToken: string }

@@ -6,7 +6,7 @@ import { findDuplicateAmongCandidates } from '../../src/lib/listing-dedupe';
 import { ALL_CHATS_PATH } from './chat-import-paths';
 
 export const ATTACHED_RE = /<attached:\s*([^>]+)>/gi;
-export const MSG_HEADER_RE = /^\[\d{1,2}\/\d{1,2}\/\d{2,4},/;
+export const MSG_HEADER_RE = /^[\u200e\u200f\s]*\[\d{1,2}\/\d{1,2}\/\d{2,4},/;
 
 export const MEDIA_EXT: Record<string, 'image' | 'video'> = {
   '.jpg': 'image',
@@ -245,7 +245,7 @@ export function createChatImportDedupeState(
   };
 }
 
-/** All duplicate checks that must run before uploading media to Cloudinary. */
+/** All duplicate checks that must run before uploading media to Cloudflare. */
 export function shouldSkipChatImportBeforeUpload(
   params: {
     clean: string;
@@ -331,7 +331,7 @@ export type ParsedChatMessage = {
 };
 
 /** Upload timeout: images 2 min; videos scale ~25s/MB, capped at 10 min. */
-export function cloudinaryUploadTimeoutMs(filePath: string, kind: 'image' | 'video'): number {
+export function mediaUploadTimeoutMs(filePath: string, kind: 'image' | 'video'): number {
   if (kind === 'image') return 120_000;
   const mb = statSync(filePath).size / (1024 * 1024);
   return Math.min(600_000, 120_000 + Math.round(mb * 25_000));
@@ -352,112 +352,82 @@ export function looksLikeListingFromClean(
   );
 }
 
-const LARGE_VIDEO_MB = 18;
-
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
 function isRetryableUploadError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
-  const e = err as { http_code?: number; name?: string; message?: string };
-  if (e.http_code === 499 || e.http_code === 504 || e.http_code === 503) return true;
-  if (e.name === 'TimeoutError') return true;
+  const e = err as { http_code?: number; name?: string; message?: string; $metadata?: { httpStatusCode?: number } };
+  const status = e.$metadata?.httpStatusCode ?? e.http_code;
+  if (status === 429 || status === 499 || status === 503 || status === 504) return true;
+  if (e.name === 'TimeoutError' || e.name === 'AbortError') return true;
   const msg = String(e.message ?? err);
-  return /timeout|timed out|econnreset|network/i.test(msg);
+  return /timeout|timed out|econnreset|network|fetch failed/i.test(msg);
 }
 
-type CloudinaryUploadResult = { secure_url?: string; public_id?: string };
+function contentTypeForPath(filePath: string, kind: 'image' | 'video'): string {
+  const ext = path.extname(filePath).toLowerCase();
+  if (kind === 'image') {
+    if (ext === '.png') return 'image/png';
+    if (ext === '.webp') return 'image/webp';
+    return 'image/jpeg';
+  }
+  if (ext === '.webm') return 'video/webm';
+  if (ext === '.mov') return 'video/quicktime';
+  if (ext === '.3gp') return 'video/3gpp';
+  return 'video/mp4';
+}
 
-function promisifyUpload<T>(
-  fn: (opts: object, cb: (err: unknown, res: T) => void) => void,
-  opts: object
-): Promise<T> {
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    fn(opts, (err, res) => {
-      if (err) reject(err);
-      else resolve(res);
-    });
+    const timer = setTimeout(() => {
+      const err = new Error(`Upload timeout (${Math.round(ms / 1000)}s)`);
+      err.name = 'TimeoutError';
+      reject(err);
+    }, ms);
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      }
+    );
   });
 }
 
 /**
- * Upload listing media to Cloudinary with retries.
- * Large videos (≥18MB) use chunked upload_large; others upload from disk path.
+ * Upload listing media to Cloudflare with retries.
+ * Images → Cloudflare Images (downscaled to 1920px); videos → R2 (multipart for
+ * large files) with a JPEG poster frame generated via ffmpeg when available.
  */
-export async function uploadListingMediaToCloudinary(
-  cloudinary: typeof import('cloudinary').v2,
+export async function uploadListingMediaToCf(
   filePath: string,
   kind: 'image' | 'video'
-): Promise<{ url: string; public_id: string }> {
-  const resource_type = kind === 'video' ? 'video' : 'image';
-  const mb = statSync(filePath).size / (1024 * 1024);
+): Promise<{ url: string; public_id: string; thumbnail?: string }> {
+  const { uploadListingMedia } = await import('../../src/lib/cf-media');
   const maxAttempts = 3;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      let res: CloudinaryUploadResult;
-
-      if (kind === 'image') {
-        const buffer = readFileSync(filePath);
-        const timeoutMs = cloudinaryUploadTimeoutMs(filePath, kind);
-        res = await new Promise<CloudinaryUploadResult>((resolve, reject) => {
-          const timer = setTimeout(() => {
-            reject(new Error(`Upload timeout (${Math.round(timeoutMs / 1000)}s)`));
-          }, timeoutMs);
-          const stream = cloudinary.uploader.upload_stream(
-            {
-              folder: 'listings',
-              resource_type: 'image',
-              transformation: [{ width: 1920, crop: 'limit', quality: 'auto' }],
-            },
-            (err, result) => {
-              clearTimeout(timer);
-              if (err) reject(err);
-              else resolve(result ?? {});
-            }
-          );
-          stream.end(buffer);
-        });
-      } else if (mb >= LARGE_VIDEO_MB) {
-        const uploader = cloudinary.uploader as typeof cloudinary.uploader & {
-          upload_large?: (
-            file: string,
-            opts: object,
-            cb?: (err: unknown, res: CloudinaryUploadResult) => void
-          ) => Promise<CloudinaryUploadResult> | void;
-        };
-        const opts = {
-          folder: 'listings',
-          resource_type: 'video' as const,
-          chunk_size: 6_000_000,
-          timeout: 600_000,
-        };
-        if (typeof uploader.upload_large === 'function') {
-          const maybe = uploader.upload_large(filePath, opts);
-          res =
-            maybe && typeof (maybe as Promise<CloudinaryUploadResult>).then === 'function'
-              ? await (maybe as Promise<CloudinaryUploadResult>)
-              : await promisifyUpload<CloudinaryUploadResult>(
-                  (o, cb) => uploader.upload_large!(filePath, o, cb),
-                  opts
-                );
-        } else {
-          res = await cloudinary.uploader.upload(filePath, { ...opts, resource_type: 'video' });
-        }
-      } else {
-        const timeoutMs = cloudinaryUploadTimeoutMs(filePath, kind);
-        res = await cloudinary.uploader.upload(filePath, {
-          folder: 'listings',
-          resource_type: 'video',
-          timeout: timeoutMs,
-        });
+      const buffer = readFileSync(filePath);
+      const timeoutMs = mediaUploadTimeoutMs(filePath, kind);
+      const res = await withTimeout(
+        uploadListingMedia({
+          buffer,
+          fileName: path.basename(filePath),
+          contentType: contentTypeForPath(filePath, kind),
+          kind,
+        }),
+        timeoutMs
+      );
+      if (res?.url && res?.public_id) {
+        return res;
       }
-
-      if (res?.secure_url && res?.public_id) {
-        return { url: res.secure_url, public_id: res.public_id };
-      }
-      throw new Error('Upload failed: missing secure_url');
+      throw new Error('Upload failed: missing url');
     } catch (err) {
       if (attempt < maxAttempts && isRetryableUploadError(err)) {
         console.warn(

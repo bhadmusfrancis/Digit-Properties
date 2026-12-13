@@ -98,7 +98,10 @@ const listingBaseSchema = z.object({
   featured: z.boolean().optional(),
   highlighted: z.boolean().optional(),
   images: z.array(z.object({ public_id: z.string(), url: z.string() })).optional().default([]),
-  videos: z.array(z.object({ public_id: z.string(), url: z.string() })).optional().default([]),
+  videos: z
+    .array(z.object({ public_id: z.string(), url: z.string(), thumbnail: z.string().optional() }))
+    .optional()
+    .default([]),
 });
 
 export const listingSchema = listingBaseSchema
@@ -247,10 +250,12 @@ export const confirmPhoneSchema = z.object({
 
 export const forgotPasswordSchema = z.object({
   email: z.string().email().max(MAX_EMAIL),
+  client: z.enum(['web', 'app']).optional(),
 });
 
 export const resendVerificationSchema = z.object({
   email: z.string().email().max(MAX_EMAIL),
+  client: z.enum(['web', 'app']).optional(),
 });
 
 export const savedListingSchema = z.object({

@@ -4,7 +4,12 @@ import { ListingsPageClient } from './ListingsPageClient';
 
 function hasListingIndexFilters(params: Record<string, string | string[] | undefined>): boolean {
   for (const [key, value] of Object.entries(params)) {
-    if (key === 'page') continue;
+    if (key === 'page') {
+      const raw = Array.isArray(value) ? value[0] : value;
+      const n = parseInt(String(raw ?? ''), 10);
+      if (Number.isFinite(n) && n > 1) return true;
+      continue;
+    }
     if (value == null) continue;
     if (Array.isArray(value)) {
       if (value.some((v) => String(v).trim() !== '')) return true;

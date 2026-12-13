@@ -1150,6 +1150,49 @@ export function splitByKeycapNumbers(text: string): string[] {
   return blocks;
 }
 
+const NUMBERED_ITEM_MARKER_RE =
+  /(?:^|\n)\s*\*{0,2}\s*(?:\(?\s*\d{1,2}\s*\)\.?|\d{1,2}\.\s)/g;
+const BLOCK_HAS_PRICE_RE = /₦|#\s*[\d,.]+|\b(?:ngn|naira)\b|\b[\d.,]+\s*(?:m|k|bn|million|billion)\b/i;
+
+/**
+ * Split "(1)" / "1." / "1)" / "*1.)" briefs, keeping blank lines inside each item.
+ * Only returns a split when at least two items look like priced property briefs
+ * (so amenity lists and "1) call 2) inspect" are left intact).
+ */
+export function splitByNumberedListingItems(text: string): string[] {
+  const hits: number[] = [];
+  const marker = new RegExp(NUMBERED_ITEM_MARKER_RE.source, 'g');
+  let m: RegExpExecArray | null;
+  while ((m = marker.exec(text)) !== null) {
+    hits.push(m.index === 0 ? 0 : m.index + 1);
+  }
+  if (hits.length < 2) return [];
+  const blocks: string[] = [];
+  for (let i = 0; i < hits.length; i++) {
+    const from = hits[i];
+    const to = i + 1 < hits.length ? hits[i + 1] : text.length;
+    const block = text.slice(from, to).trim();
+    if (block.length >= 20) blocks.push(block);
+  }
+  if (blocks.length < 2) return [];
+  const priced = blocks.filter((b) => BLOCK_HAS_PRICE_RE.test(b));
+  if (priced.length < 2) return [];
+  // Last numbered item swallowed an unnumbered inventory — keep the numbered
+  // parcels and split the leftover on blank lines.
+  const last = blocks[blocks.length - 1];
+  const avgHead =
+    blocks.slice(0, -1).reduce((n, b) => n + b.length, 0) / Math.max(1, blocks.length - 1);
+  if (last.length > 800 && last.length > avgHead * 4) {
+    const tail = last
+      .split(/\n\s*\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 20);
+    if (tail.length >= 2) return [...blocks.slice(0, -1), ...tail];
+    return [];
+  }
+  return blocks;
+}
+
 /** Splits raw text into segments that may each be one listing (double newlines, numbered items, or dividers). */
 function splitIntoListingBlocks(raw: string): string[] {
   const normalized = raw.replace(/\r\n/g, '\n').trim();
@@ -1158,6 +1201,11 @@ function splitIntoListingBlocks(raw: string): string[] {
   const byKeycap = splitByKeycapNumbers(normalized);
   if (byKeycap.length >= 2) return byKeycap;
 
+  // Numbered briefs often put a blank line between title, size, and price.
+  // Split on the numbers first so those details stay in one parcel.
+  const byNumbered = splitByNumberedListingItems(normalized);
+  if (byNumbered.length >= 2) return byNumbered;
+
   // Split by double newline or more
   let segments = normalized.split(/\n\s*\n+/).map((s) => s.trim()).filter(Boolean);
 
@@ -1165,16 +1213,6 @@ function splitIntoListingBlocks(raw: string): string[] {
   if (segments.length <= 1 && normalized.length > 200) {
     const byHeaders = splitByInventoryLocationHeaders(normalized);
     if (byHeaders.length > 1) segments = byHeaders;
-  }
-
-  // If we still have a single long segment, try splitting by numbered list: "(1)" "(2)" or "1." "2." or "1)" "2)"
-  if (segments.length <= 1 && normalized.length > 200) {
-    const byNumbered = normalized.split(/\n\s*(?=\(\d+\)\s|\d+[.)]\s|[-•]\s*(?=.*\d\s*(?:m|k|million|bn|sqm)\b|.*for\s*(?:rent|sale)))/i);
-    if (byNumbered.length > 1) {
-      segments = byNumbered
-        .map((s) => s.replace(/^\(\d+\)\s*|^\d+[.)]\s*|\n\s*[-•]\s*/gi, '').trim())
-        .filter((s) => s.length >= 20);
-    }
   }
 
   // Also split by common dividers (---, ___, ***)
@@ -1197,7 +1235,7 @@ function splitIntoListingBlocks(raw: string): string[] {
 export function isMultiParcelWhatsAppBrief(clean: string): boolean {
   const keycaps = (clean.match(/(?:🔟|(?:[0-9]\uFE0F?\u20E3)+)/g) || []).length;
   if (keycaps >= 2) return true;
-  const numbered = (clean.match(/(?:^|\n)\s*\*?\(?\s*\d{1,2}\s*[).]\s/g) || []).length;
+  const numbered = (clean.match(/(?:^|\n)\s*\*{0,2}\s*(?:\(?\s*\d{1,2}\s*\)\.?|\d{1,2}\.\s)/g) || []).length;
   if (numbered >= 2) return true;
   const parcels = (clean.match(/\bparcel\s+of\s+land\b/gi) || []).length;
   if (parcels >= 2) return true;

@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { getApiUrl } from '../../../../lib/api';
+import { ScreenHeader } from '../../../../components/ScreenHeader';
 
 const ROLES = ['guest', 'verified_individual', 'registered_agent', 'registered_developer', 'admin'];
 
@@ -73,11 +74,8 @@ export default function AdminEditUserScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
-        <Text style={styles.title}>Edit user</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <ScreenHeader title="Edit user" />
       <View style={styles.form}>
         <Text style={styles.label}>Name</Text>
         <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Name" autoCapitalize="words" />

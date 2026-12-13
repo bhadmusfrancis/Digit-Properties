@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { authOptions } from '@/lib/auth-options';
 import { USER_ROLES } from '@/lib/constants';
 import { AdminNav } from '@/components/layout/AdminNav';
+import { hasUsableMongoUri } from '@/lib/mongo-uri';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -14,6 +15,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await getServerSession(authOptions);
   if (!session || session.user?.role !== USER_ROLES.ADMIN) {
     redirect('/auth/signin?callbackUrl=/admin');
+  }
+
+  if (!hasUsableMongoUri()) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <h1 className="text-xl font-semibold text-gray-900">Database connection unavailable</h1>
+        <p className="mt-2 text-gray-600">
+          Production <code className="rounded bg-gray-100 px-1 text-sm">MONGODB_URI</code> is missing
+          or invalid (must start with <code className="rounded bg-gray-100 px-1 text-sm">mongodb+srv://</code> or{' '}
+          <code className="rounded bg-gray-100 px-1 text-sm">mongodb://</code>, with no wrapping quotes).
+          Fix it in Vercel → Project Settings → Environment Variables, then redeploy.
+        </p>
+        <Link href="/dashboard" className="btn-secondary mt-6 inline-flex">
+          Back to Dashboard
+        </Link>
+      </div>
+    );
   }
 
   return (

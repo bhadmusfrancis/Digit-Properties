@@ -1,306 +1,267 @@
-import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native';
-import { Link, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, Image } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useAppSafeArea } from '../../../lib/safe-area';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
-import { AppHeader } from '../../../components/AppHeader';
-
-type ListingItem = {
-  _id: string;
-  title: string;
-  price: number;
-  listingType: string;
-  rentPeriod?: string;
-  location?: { suburb?: string; city?: string; state?: string };
-  images?: Array<{ url: string }>;
-};
-
-function formatPrice(n: number, rentPeriod?: string) {
-  const formatted = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n);
-  if (rentPeriod) {
-    const suffix = rentPeriod === 'day' ? '/day' : rentPeriod === 'month' ? '/month' : '/year';
-    return `${formatted}${suffix}`;
-  }
-  return formatted;
-}
+import { colors, radius, shadow } from '../../../lib/theme';
+import { greetingForNow } from '../../../lib/format';
+import { SearchBar } from '../../../components/SearchBar';
+import { FilterPills } from '../../../components/FilterPills';
+import { ListingCard } from '../../../components/ListingCard';
+import { ListingCardSkeleton } from '../../../components/ListingCardSkeleton';
+import { EmptyState } from '../../../components/EmptyState';
+import { HomeFeaturedSlot } from '../../../components/HomeFeaturedSlot';
+import type { ListingCardItem } from '../../../lib/types';
 
 type TrendItem = { _id: string; title: string; slug: string; excerpt: string; category: string; imageUrl?: string };
-function TrendsSection() {
+
+const TYPE_PILLS = [
+  { id: 'all', label: 'All' },
+  { id: 'sale', label: 'Buy' },
+  { id: 'rent', label: 'Rent' },
+  { id: 'joint_venture', label: 'JV' },
+];
+
+const CITIES = [
+  { label: 'Lagos', state: 'Lagos' },
+  { label: 'Abuja', state: 'FCT' },
+  { label: 'Port Harcourt', state: 'Rivers' },
+  { label: 'Ibadan', state: 'Oyo' },
+  { label: 'Kano', state: 'Kano' },
+  { label: 'Enugu', state: 'Enugu' },
+];
+
+export default function ExploreScreen() {
+  const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
+  const { user } = useAuth();
+  const [q, setQ] = useState('');
+  const [listingType, setListingType] = useState('all');
+  const [featured, setFeatured] = useState<ListingCardItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [posts, setPosts] = useState<TrendItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    fetch(getApiUrl('trends', { limit: '6' }))
-      .then((r) => r.json())
-      .then((d) => setPosts(d.posts || []))
-      .catch(() => setPosts([]))
-      .finally(() => setLoading(false));
-  }, []);
-  if (loading || posts.length === 0) return null;
-  return (
-    <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Trends</Text>
-        <Pressable onPress={() => router.push('/trends')}>
-          <Text style={styles.viewAll}>View all →</Text>
-        </Pressable>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-        {posts.slice(0, 6).map((p) => (
-          <Pressable key={p._id} style={styles.trendCard} onPress={() => router.push({ pathname: '/trends/[slug]', params: { slug: p.slug } })}>
-            {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={styles.trendCardImage} /> : <View style={[styles.trendCardImage, styles.placeholder]} />}
-            <View style={styles.trendCardContent}>
-              <Text style={styles.trendCategory}>{p.category}</Text>
-              <Text style={styles.trendTitle} numberOfLines={2}>{p.title}</Text>
-            </View>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 
-export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const { user, signOut, isLoaded } = useAuth();
-  const [featured, setFeatured] = useState<ListingItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch(getApiUrl('listings', { limit: '8' }))
+  const load = useCallback(() => {
+    const params: Record<string, string> = { limit: '10' };
+    if (listingType !== 'all') params.listingType = listingType;
+    setLoading(true);
+    fetch(getApiUrl('listings', params))
       .then((r) => r.json())
       .then((d) => setFeatured(d.listings || []))
       .catch(() => setFeatured([]))
       .finally(() => setLoading(false));
+  }, [listingType]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    fetch(getApiUrl('trends', { limit: '6' }))
+      .then((r) => r.json())
+      .then((d) => setPosts(d.posts || []))
+      .catch(() => setPosts([]));
   }, []);
+
+  const goSearch = (extra?: Record<string, string>) => {
+    router.push({
+      pathname: '/(tabs)/search',
+      params: {
+        ...(listingType !== 'all' ? { listingType } : {}),
+        ...(q.trim() ? { q: q.trim() } : {}),
+        ...extra,
+      },
+    });
+  };
 
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.scrollContent, { paddingTop: (insets.top || 0) + 8 }]}
+      contentContainerStyle={{ paddingTop: insetTop + 8, paddingBottom: 40 }}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
     >
-      <AppHeader />
-      <View style={styles.hero}>
-        <Text style={styles.heroTitle}>Find Your Dream Property in Nigeria</Text>
-        <Text style={styles.heroSub}>
-          Browse thousands of apartments, houses, land, and commercial properties for sale and rent across Lagos, Abuja, Port Harcourt, and beyond.
-        </Text>
-        <View style={styles.heroButtons}>
-          <Pressable style={styles.heroBtnPrimary} onPress={() => router.push('/listings?listingType=sale')}>
-            <Text style={styles.heroBtnPrimaryText}>Buy Property</Text>
+      <View style={styles.top}>
+        <View style={styles.brandRow}>
+          <View>
+            <Text style={styles.hello}>{greetingForNow(user?.name)}</Text>
+            <Text style={styles.brand}>Find a home in Nigeria</Text>
+          </View>
+          <Pressable
+            style={styles.avatar}
+            onPress={() => router.push('/(tabs)/profile')}
+            accessibilityLabel="Account"
+          >
+            {user?.name ? (
+              <Text style={styles.avatarText}>{user.name[0].toUpperCase()}</Text>
+            ) : (
+              <Ionicons name="person-outline" size={20} color={colors.primary} />
+            )}
           </Pressable>
-          <Pressable style={styles.heroBtnSecondary} onPress={() => router.push('/listings?listingType=rent')}>
-            <Text style={styles.heroBtnSecondaryText}>Rent Property</Text>
-          </Pressable>
+        </View>
+        <SearchBar
+          value={q}
+          onChangeText={setQ}
+          onSubmit={() => goSearch()}
+          placeholder="Lagos, Lekki, 3-bed apartment…"
+        />
+        <View style={{ marginTop: 14 }}>
+          <FilterPills pills={TYPE_PILLS} activeId={listingType} onChange={setListingType} />
         </View>
       </View>
 
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Featured Listings</Text>
-          <Pressable onPress={() => router.push('/listings')}>
-            <Text style={styles.viewAll}>View all →</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.cities}
+      >
+        {CITIES.map((c) => (
+          <Pressable key={c.label} style={styles.city} onPress={() => goSearch({ state: c.state })}>
+            <Ionicons name="location" size={16} color={colors.primary} />
+            <Text style={styles.cityText}>{c.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <HomeFeaturedSlot />
+
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle}>Homes for you</Text>
+        <Pressable onPress={() => goSearch()}>
+          <Text style={styles.viewAll}>See all</Text>
+        </Pressable>
+      </View>
+
+      {loading ? (
+        <View style={styles.pad}>
+          <ListingCardSkeleton />
+          <ListingCardSkeleton />
+        </View>
+      ) : featured.length === 0 ? (
+        <EmptyState
+          title="No listings yet"
+          message="Be the first to list a property for sale or rent."
+          actionLabel="List a property"
+          onAction={() => router.push('/listings/new')}
+        />
+      ) : (
+        <View style={styles.pad}>
+          {featured.map((item) => (
+            <ListingCard key={item._id} item={item} />
+          ))}
+          <Pressable style={styles.seeAllBtn} onPress={() => goSearch()}>
+            <Text style={styles.seeAllBtnText}>Browse all listings</Text>
+            <Ionicons name="arrow-forward" size={18} color="#fff" />
           </Pressable>
         </View>
-        {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator size="large" color="#0d9488" />
+      )}
+
+      {posts.length > 0 ? (
+        <View>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>Market trends</Text>
+            <Pressable onPress={() => router.push('/trends')}>
+              <Text style={styles.viewAll}>See all</Text>
+            </Pressable>
           </View>
-        ) : featured.length === 0 ? (
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>No listings yet. Be the first to Sell or Rent a property!</Text>
-            <Link href="/auth/signup" asChild>
-              <Pressable style={styles.emptyLink}>
-                <Text style={styles.emptyLinkText}>Sign up to list</Text>
-              </Pressable>
-            </Link>
-          </View>
-        ) : (
-          <View style={styles.grid}>
-            {featured.map((item) => (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.trendRow}
+          >
+            {posts.map((p) => (
               <Pressable
-                key={item._id}
-                style={styles.card}
-                onPress={() => router.push({ pathname: '/listings/[id]', params: { id: item._id } })}
+                key={p._id}
+                style={[styles.trendCard, shadow.card]}
+                onPress={() => router.push({ pathname: '/trends/[slug]', params: { slug: p.slug } })}
               >
-                {item.images?.[0]?.url ? (
-                  <Image source={{ uri: item.images[0].url }} style={styles.cardImage} />
+                {p.imageUrl ? (
+                  <Image source={{ uri: p.imageUrl }} style={styles.trendImage} />
                 ) : (
-                  <View style={[styles.cardImage, styles.placeholder]} />
+                  <View style={[styles.trendImage, { backgroundColor: colors.line }]} />
                 )}
-                <View style={styles.cardContent}>
-                  <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-                  <Text style={styles.cardPrice}>
-                    {formatPrice(item.price, item.listingType === 'rent' ? item.rentPeriod : undefined)}
-                  </Text>
-                  <Text style={styles.cardLocation} numberOfLines={1}>
-                    {[item.location?.suburb, item.location?.city, item.location?.state].filter(Boolean).join(', ') || '—'}
+                <View style={{ padding: 12 }}>
+                  <Text style={styles.trendCat}>{p.category}</Text>
+                  <Text style={styles.trendTitle} numberOfLines={2}>
+                    {p.title}
                   </Text>
                 </View>
               </Pressable>
             ))}
-          </View>
-        )}
-      </View>
-
-      <TrendsSection />
-
-      <View style={styles.ctaSection}>
-        <Link href="/listings" asChild>
-          <Pressable style={styles.browseBtn}>
-            <Text style={styles.browseBtnText}>Browse all listings</Text>
-          </Pressable>
-        </Link>
-      </View>
-
-      <View style={styles.footer}>
-        <Text style={styles.footerTitle}>How it works</Text>
-        <View style={styles.footerSteps}>
-          <Text style={styles.footerStep}>1. Search — Filter by location, price & type</Text>
-          <Text style={styles.footerStep}>2. Connect — View contact details & reach out</Text>
-          <Text style={styles.footerStep}>3. Close — Work with agents to close the deal</Text>
+          </ScrollView>
         </View>
-        <Text style={styles.footerCopy}>© Digit Properties. Listings sync with the app and web.</Text>
-      </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#f8fafc' },
-  scrollContent: { paddingBottom: 48 },
-  hero: {
-    backgroundColor: '#0d9488',
-    paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 32,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  heroTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-    textAlign: 'center',
-  },
-  heroSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.9)',
-    marginTop: 10,
-    textAlign: 'center',
-    lineHeight: 22,
-    paddingHorizontal: 8,
-  },
-  heroButtons: {
+  scroll: { flex: 1, backgroundColor: colors.bg },
+  top: { paddingHorizontal: 20, paddingBottom: 8 },
+  brandRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 20,
-    justifyContent: 'center',
-  },
-  heroBtnPrimary: {
-    backgroundColor: '#fff',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-  },
-  heroBtnPrimaryText: { color: '#0d9488', fontWeight: '600', fontSize: 15 },
-  heroBtnSecondary: {
-    borderWidth: 2,
-    borderColor: '#fff',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-  },
-  heroBtnSecondaryText: { color: '#fff', fontWeight: '600', fontSize: 15 },
-  accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-  },
-  accountLabel: { fontSize: 14, color: '#64748b' },
-  signOutBtn: { paddingVertical: 6, paddingHorizontal: 12 },
-  signOutText: { color: '#0ea5e9', fontSize: 15, fontWeight: '500' },
-  authBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-  },
-  authBtnPrimary: { backgroundColor: '#0ea5e9', borderColor: '#0ea5e9' },
-  authBtnText: { fontSize: 15, fontWeight: '600', color: '#334155' },
-  authBtnPrimaryText: { fontSize: 15, fontWeight: '600', color: '#fff' },
-  section: { paddingHorizontal: 20, marginTop: 8 },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
-  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#0f172a' },
-  viewAll: { fontSize: 15, color: '#0d9488', fontWeight: '500' },
-  loading: { paddingVertical: 40, alignItems: 'center' },
-  empty: {
-    backgroundColor: '#f1f5f9',
-    borderRadius: 12,
-    padding: 24,
+  hello: { fontSize: 14, color: colors.muted, fontWeight: '500' },
+  brand: { fontSize: 24, fontWeight: '800', color: colors.ink, marginTop: 2, letterSpacing: -0.4 },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#e2e8f0',
-    borderStyle: 'dashed',
+    justifyContent: 'center',
   },
-  emptyText: { color: '#64748b', textAlign: 'center' },
-  emptyLink: { marginTop: 12 },
-  emptyLinkText: { color: '#0d9488', fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  card: {
-    width: '47%',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  cardImage: { width: '100%', aspectRatio: 4 / 3 },
-  placeholder: { backgroundColor: '#e2e8f0' },
-  cardContent: { padding: 12 },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: '#0f172a' },
-  cardPrice: { fontSize: 15, fontWeight: 'bold', color: '#0d9488', marginTop: 4 },
-  cardLocation: { fontSize: 12, color: '#64748b', marginTop: 2 },
-  ctaSection: { paddingHorizontal: 20, paddingTop: 28, gap: 12 },
-  browseBtn: {
-    backgroundColor: '#0d9488',
-    paddingVertical: 16,
-    borderRadius: 12,
+  avatarText: { color: colors.primaryDark, fontWeight: '800', fontSize: 16 },
+  cities: { paddingHorizontal: 20, gap: 8, paddingVertical: 12 },
+  city: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.full,
   },
-  browseBtnText: { fontSize: 17, fontWeight: '600', color: '#fff' },
-  footer: {
-    marginTop: 32,
+  cityText: { fontWeight: '600', color: colors.ink, fontSize: 14 },
+  sectionHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 32,
-    backgroundColor: '#e2e8f0',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    marginTop: 8,
+    marginBottom: 12,
   },
-  footerTitle: { fontSize: 16, fontWeight: '700', color: '#0f172a', marginBottom: 12 },
-  footerSteps: { gap: 6 },
-  footerStep: { fontSize: 14, color: '#475569', lineHeight: 20 },
-  footerCopy: { marginTop: 16, fontSize: 12, color: '#64748b', textAlign: 'center' },
-  trendCard: { width: 260, backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden', marginRight: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3, elevation: 2 },
-  trendCardImage: { width: '100%', aspectRatio: 16 / 9 },
-  trendCardContent: { padding: 12 },
-  trendCategory: { fontSize: 11, fontWeight: '600', color: '#0d9488' },
-  trendTitle: { fontSize: 14, fontWeight: '600', color: '#0f172a', marginTop: 4 },
+  sectionTitle: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  viewAll: { fontSize: 14, fontWeight: '600', color: colors.primary },
+  pad: { paddingHorizontal: 20 },
+  seeAllBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: 16,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  seeAllBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  trendRow: { paddingHorizontal: 20, paddingBottom: 8 },
+  trendCard: {
+    width: 240,
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    marginRight: 12,
+  },
+  trendImage: { width: '100%', height: 120 },
+  trendCat: { fontSize: 11, fontWeight: '700', color: colors.primary, textTransform: 'uppercase' },
+  trendTitle: { fontSize: 15, fontWeight: '600', color: colors.ink, marginTop: 4 },
 });

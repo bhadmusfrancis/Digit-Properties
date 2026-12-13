@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sendContactFormEmail } from '@/lib/email';
 import { verifyRecaptcha } from '@/lib/recaptcha';
 import { contactFormSchema } from '@/lib/validations';
+import { verifyToken } from '@/lib/auth-token';
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +15,10 @@ export async function POST(req: Request) {
     }
     const { email, name, subject, message, captchaToken } = parsed.data;
     const secret = process.env.RECAPTCHA_SECRET_KEY;
-    if (secret) {
+    // Signed-in mobile app users send a Bearer token — skip the web captcha for them.
+    const authz = req.headers.get('authorization');
+    const isMobileUser = authz?.startsWith('Bearer ') ? !!verifyToken(authz.slice(7).trim()) : false;
+    if (secret && !isMobileUser) {
       if (!captchaToken) {
         return NextResponse.json(
           { error: 'Security check failed. Please refresh and try again.' },

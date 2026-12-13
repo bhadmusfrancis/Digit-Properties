@@ -13,13 +13,13 @@
  *       space (e.g. "... with 5 office spaces") keeps the primary type.
  *     • A "terrace duplex" stays a terrace; a "rooftop terrace" amenity does not
  *       make a fully detached duplex read as a terrace.
- * - One ordinary message = one listing. A multi-parcel brief (several distinct
- *   properties numbered "(1)/(2)" or repeated "parcel of land") is split into one
- *   listing per parcel via parseMultipleWhatsAppListings; since per-parcel media
- *   can't be matched, the message media is attached to the first parcel only.
- * - Uploads media to Cloudinary (listings folder), assigns createdBy to the author user by email.
+ * - One ordinary message = one listing. A multi-parcel brief (isMultiParcelWhatsAppBrief)
+ *   is split into one listing per parcel via parseMultipleWhatsAppListings; since
+ *   per-parcel media can't be matched, the message media is attached to the first
+ *   parcel only.
+ * - Uploads media to Cloudflare (Images/R2, listings folder), assigns createdBy to the author user by email.
  *
- * Run from web/ (requires MONGODB_URI + Cloudinary env in .env.local). Always
+ * Run from web/ (requires MONGODB_URI + Cloudflare env in .env.local). Always
  * --dry-run first to preview how briefs split:
  *   npx tsx scripts/import-chat-listings.ts --dry-run
  *   npx tsx scripts/import-chat-listings.ts
@@ -30,7 +30,7 @@
 import { readFileSync, existsSync, statSync } from 'fs';
 import path from 'path';
 import { createHash } from 'crypto';
-import { uploadListingMediaToCloudinary } from './lib/chat-import-utils';
+import { uploadListingMediaToCf } from './lib/chat-import-utils';
 
 const AUTHOR_EMAIL_DEFAULT = 'fabhainternation@gmail.com';
 
@@ -182,26 +182,6 @@ function looksLikeListingFromClean(clean: string, parsed: { parsed: { price: num
   );
 }
 
-/**
- * A single message that bundles several distinct parcels/properties — numbered
- * "(1)/(2)" / "1)/2." items, repeated "parcel of land", or caps street inventory
- * headers (e.g. "OLOGUN AGBAJE, VICTORIA ISLAND"). Such a brief must be split so
- * each parcel becomes its own listing. Numbered/parcel detectors stay strict;
- * inventory headers only count when there are 2+ distinct street headers.
- */
-function isMultiParcelBrief(clean: string): boolean {
-  const numbered = (clean.match(/(?:^|\n)\s*\*?\(?\s*\d{1,2}\s*[).]\s/g) || []).length;
-  if (numbered >= 2) return true;
-  const parcels = (clean.match(/\bparcel\s+of\s+land\b/gi) || []).length;
-  if (parcels >= 2) return true;
-  const inventoryHeaders = (
-    clean.match(
-      /(?:^|[.!?]\s+|\n)\s*(?:LAND(?:\s+WITH|\.?BY)\s+)?(?!OFF\b)[A-Z][A-Z0-9'.-]*(?:\s+(?:(?!OFF\b)[A-Z0-9'.-]+)){0,5},\s*(?:VICTORIA ISLAND|VI\b)/g
-    ) || []
-  ).length;
-  return inventoryHeaders >= 2;
-}
-
 function tsTagFromDate(d: Date | null): string | null {
   if (!d) return null;
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -231,19 +211,11 @@ async function main() {
   const Listing = (await import('../src/models/Listing')).default;
   const User = (await import('../src/models/User')).default;
   const { listingSchema } = await import('../src/lib/validations');
-  const { parseWhatsAppListingText, parseMultipleWhatsAppListings } = await import(
-    '../src/lib/whatsapp-listing-parser'
-  );
+  const { parseWhatsAppListingText, parseMultipleWhatsAppListings, isMultiParcelWhatsAppBrief } =
+    await import('../src/lib/whatsapp-listing-parser');
   type ParsedListing = import('../src/lib/whatsapp-listing-parser').ParsedListing;
   const { ensureUniqueListingSlug } = await import('../src/lib/listing-slug');
   const { prepareListingFieldsForSeo } = await import('../src/lib/listing-seo-prep');
-  const cloudinary = (await import('cloudinary')).v2;
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-
   const { chatPath, mediaDir, email: authorEmail, dryRun, requireMedia } = parseArgs();
 
   if (!existsSync(chatPath)) {
@@ -256,11 +228,13 @@ async function main() {
   }
   if (
     !dryRun &&
-    (!process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
-      !process.env.CLOUDINARY_API_KEY ||
-      !process.env.CLOUDINARY_API_SECRET)
+    (!process.env.CF_ACCOUNT_ID ||
+      !process.env.CF_R2_ACCESS_KEY_ID ||
+      !process.env.CF_R2_SECRET_ACCESS_KEY ||
+      !process.env.CF_R2_BUCKET ||
+      !process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL)
   ) {
-    console.error('Cloudinary env vars missing in .env.local');
+    console.error('Cloudflare R2 env vars missing in .env.local (see .env.example)');
     process.exit(1);
   }
 
@@ -528,7 +502,7 @@ async function main() {
     const baseFp = listingFingerprint(clean, msg.senderPhone);
     const tsTag = tsTagFromDate(msg.sentAt);
     let items = [one];
-    if (isMultiParcelBrief(clean)) {
+    if (isMultiParcelWhatsAppBrief(clean)) {
       const multi = parseMultipleWhatsAppListings(clean);
       if (multi.length >= 2) items = multi;
     }
@@ -591,7 +565,7 @@ async function main() {
         continue;
       }
       try {
-        const up = await uploadListingMediaToCloudinary(cloudinary, localPath, kind);
+        const up = await uploadListingMediaToCf(localPath, kind);
         uploadCache.set(cacheKey, { ...up, kind });
         if (kind === 'image') images.push(up);
         else videos.push(up);

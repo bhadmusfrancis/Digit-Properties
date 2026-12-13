@@ -3948,5 +3948,15 @@
     "source": "/listings/6a6256151a7bd3fddc1dff7d",
     "destination": "/listings/in/lagos/ahmadu-bello-way",
     "statusCode": 301
+  },
+  {
+    "source": "/listings/69d20083aed1291e8e754885",
+    "destination": "/listings/in/oyo/oluyole-estate",
+    "statusCode": 301
+  },
+  {
+    "source": "/listings/400-sqm-land-at-oluyole-estate-ibadan-oyo-ibadan",
+    "destination": "/listings/in/oyo/oluyole-estate",
+    "statusCode": 301
   }
 ]

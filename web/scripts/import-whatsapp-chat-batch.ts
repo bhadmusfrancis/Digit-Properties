@@ -4,7 +4,7 @@
  * Protocol:
  * 0. Dedupe repo-root All_chats.txt (remove duplicate fingerprints before import)
  * 1. Build chat.txt from _chat.txt using repo-root All_contacts.txt
- * 2. Dedupe against All_chats.txt + MongoDB (before any Cloudinary upload)
+ * 2. Dedupe against All_chats.txt + MongoDB (before any media upload)
  * 3. Import real-estate listings (media optional; neighbouring same-contact media/text merged)
  *    - Require a price on every listing
  *    - Rewrite descriptions under 250 chars; keep originals in All_chats.txt + originalDescription
@@ -24,7 +24,7 @@ import {
   ParsedChatMessage,
   cleanBodyForParser,
   extractAttachmentFilenames,
-  uploadListingMediaToCloudinary,
+  uploadListingMediaToCf,
   hasResolvableMedia,
   isDuplicateOfCanonical,
   listingFingerprint,
@@ -296,6 +296,23 @@ async function main() {
     )
   );
 
+  const unknownPhoneCounts = new Map<string, number>();
+  for (const msg of newMessages) {
+    if (msg.senderPhone) continue;
+    const name = (msg.senderName || '').trim() || '(unnamed sender)';
+    unknownPhoneCounts.set(name, (unknownPhoneCounts.get(name) ?? 0) + 1);
+  }
+  if (unknownPhoneCounts.size > 0) {
+    console.log('\nContacts with no known number (among listings to import):');
+    for (const [name, count] of [...unknownPhoneCounts.entries()].sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+    )) {
+      console.log(`  - ${name} (${count} listing(s))`);
+    }
+  } else {
+    console.log('\nContacts with no known number: none');
+  }
+
   if (newMessages.length === 0) {
     console.log('No new listings to import.');
     return;
@@ -305,20 +322,24 @@ async function main() {
     console.error('MONGODB_URI missing');
     process.exit(1);
   }
-  const needsCloudinary = newMessages.some((msg) => {
+  const needsMediaUpload = newMessages.some((msg) => {
     const merged = [
       ...new Set([...(msg.files ?? []), ...(mediaMergePreview.get(msg.index) ?? [])]),
     ];
     return hasResolvableMedia(merged, sourceDir);
   });
+  // R2 is mandatory: it stores videos always, and images when CF Images creds
+  // are absent or R2_STORE_IMAGES=true (see src/lib/cf-media.ts).
   if (
     !dryRun &&
-    needsCloudinary &&
-    (!process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
-      !process.env.CLOUDINARY_API_KEY ||
-      !process.env.CLOUDINARY_API_SECRET)
+    needsMediaUpload &&
+    (!process.env.CF_ACCOUNT_ID ||
+      !process.env.CF_R2_ACCESS_KEY_ID ||
+      !process.env.CF_R2_SECRET_ACCESS_KEY ||
+      !process.env.CF_R2_BUCKET ||
+      !process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL)
   ) {
-    console.error('Cloudinary env vars missing');
+    console.error('Cloudflare R2 env vars missing (see .env.example)');
     process.exit(1);
   }
 
@@ -328,12 +349,7 @@ async function main() {
   const { listingSchema } = await import('../src/lib/validations');
   const { ensureUniqueListingSlug } = await import('../src/lib/listing-slug');
   const { prepareListingFieldsForSeo } = await import('../src/lib/listing-seo-prep');
-  const cloudinary = (await import('cloudinary')).v2;
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
+
 
   if (!dryRun) await mongoose.connect(mongoUri);
 
@@ -511,7 +527,7 @@ async function main() {
         continue;
       }
       try {
-        const up = await uploadListingMediaToCloudinary(cloudinary, localPath, kind);
+        const up = await uploadListingMediaToCf(localPath, kind);
         uploadCache.set(cacheKey, { ...up, kind });
         if (kind === 'image') images.push(up);
         else videos.push(up);
@@ -580,7 +596,7 @@ async function main() {
     appendMessageToAllChats(msg.full);
     if (dedupeState) markChatImportAccepted(dedupeState, fp, clean, mergedFiles);
     console.log(
-      `  ok: "${payloadWithMedia.title.slice(0, 55)}..." (${missing.length ? `missing ${missing.length}` : 'ok'}${seoCreate.originalDescription ? '; rewritten' : ''}${hadUploadedMedia ? '' : '; no-media'}) [${created}/${newMessages.length}]`
+      `  ok: "${payloadWithMedia.title.slice(0, 55)}..." (${missing.length ? `missing ${missing.length}` : 'ok'}${seoCreate.originalDescription ? '; rewritten' : ''}${hadUploadedMedia ? '' : '; no-media'}${msg.senderPhone ? '' : '; no-phone'}) [${created}/${newMessages.length}]`
     );
     } catch (err) {
       skipped++;
@@ -603,6 +619,24 @@ async function main() {
   if (!dryRun) await mongoose.disconnect();
 
   console.log('\nImport summary:', { created, duplicates, skipped, uploadErrors });
+  if (unknownPhoneCounts.size > 0) {
+    const createdUnknown = new Map<string, number>();
+    for (const msg of messagesCreated) {
+      if (msg.senderPhone) continue;
+      const name = (msg.senderName || '').trim() || '(unnamed sender)';
+      createdUnknown.set(name, (createdUnknown.get(name) ?? 0) + 1);
+    }
+    console.log('Contacts with no known number (created listings):');
+    if (createdUnknown.size === 0) {
+      console.log('  (none among successfully created)');
+    } else {
+      for (const [name, count] of [...createdUnknown.entries()].sort(
+        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+      )) {
+        console.log(`  - ${name} (${count} listing(s))`);
+      }
+    }
+  }
 
   console.log('\nStep 4: All_chats.txt already appended per successful create.');
   if (dryRun) {

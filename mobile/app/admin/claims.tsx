@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Claim = {
   _id: string;
@@ -66,11 +67,8 @@ export default function AdminClaimsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={[styles.header, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
-        <Text style={styles.title}>Pending Claims</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <ScreenHeader title="Pending claims" />
       {loading ? (
         <ActivityIndicator size="large" color="#0d9488" style={styles.loader} />
       ) : claims.length === 0 ? (

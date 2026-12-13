@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Image, ActivityIndicator, Pressable
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getApiUrl } from '../../lib/api';
 import { TrendHtmlBody } from '../../components/TrendHtmlBody';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Post = {
   _id: string;
@@ -55,10 +56,9 @@ export default function TrendPostScreen() {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backLink}>
-        <Text style={styles.backLinkText}>← Trends</Text>
-      </Pressable>
+    <View style={styles.scroll}>
+      <ScreenHeader title="Trends" />
+      <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.category}>{post.category}</Text>
       <Text style={styles.title}>{post.title}</Text>
       {(post.author || post.publishedAt) && (
@@ -91,7 +91,8 @@ export default function TrendPostScreen() {
           ))}
         </View>
       ) : null}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 

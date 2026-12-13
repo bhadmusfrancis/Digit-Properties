@@ -1,29 +1,64 @@
-import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
-import type { NextFetchEvent, NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { parsePublicListingPath } from '@/lib/listing-path';
+import { parseLocationLandingUrl } from '@/lib/location-seo';
+import { resolveLocationLandingRequest } from '@/lib/location-seo-server';
+import { resolveListingPublicSegment } from '@/lib/resolve-listing';
 
-const authHandler = withAuth({ pages: { signIn: '/auth/signin' } });
-
-function listingIndexHasFilters(url: URL): boolean {
-  for (const [key, value] of url.searchParams.entries()) {
-    if (key === 'page') continue;
-    if (value.trim() !== '') return true;
+/**
+ * HTTP 301 Moved Permanently for listing and location URLs whose public path changed.
+ * Server Components' permanentRedirect() is 308 and is weaker for Google than 301.
+ */
+export async function proxy(request: NextRequest) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return NextResponse.next();
   }
-  return false;
-}
 
-export function proxy(request: NextRequest, event?: NextFetchEvent) {
-  if (request.nextUrl.pathname === '/listings') {
-    const res = NextResponse.next();
-    if (listingIndexHasFilters(request.nextUrl)) {
-      res.headers.set('X-Robots-Tag', 'noindex, follow');
+  const pathname = request.nextUrl.pathname;
+  const locationParsed = parseLocationLandingUrl(pathname);
+  if (locationParsed) {
+    try {
+      const resolved = await resolveLocationLandingRequest(locationParsed.stateSlug, locationParsed.rest);
+      if (resolved.type !== 'redirect' || !resolved.to) {
+        return NextResponse.next();
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = resolved.to;
+      url.search = '';
+      const response = NextResponse.redirect(url, 301);
+      response.headers.set('Cache-Control', 'public, max-age=86400');
+      return response;
+    } catch (err) {
+      console.error('[proxy location 301]', err);
+      return NextResponse.next();
     }
-    return res;
   }
 
-  return authHandler(request as Parameters<typeof authHandler>[0], event as Parameters<typeof authHandler>[1]);
+  const parsed = parsePublicListingPath(pathname);
+  if (!parsed) return NextResponse.next();
+
+  try {
+    const resolved = await resolveListingPublicSegment(parsed.segment);
+    if (!resolved.shouldRedirect || !resolved.redirectTo) {
+      return NextResponse.next();
+    }
+
+    const url = request.nextUrl.clone();
+    url.pathname = `${resolved.redirectTo}${parsed.suffix}`;
+    const response = NextResponse.redirect(url, 301);
+    response.headers.set('Cache-Control', 'public, max-age=86400');
+    return response;
+  } catch (err) {
+    console.error('[proxy listing 301]', err);
+    return NextResponse.next();
+  }
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/listings/new', '/admin/:path*', '/listings'],
+  matcher: [
+    '/listings/:segment',
+    '/listings/:segment/edit',
+    '/listings/:segment/video/:index',
+    '/listings/in/:path*',
+  ],
 };

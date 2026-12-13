@@ -34,7 +34,7 @@ import mongoose from 'mongoose';
 import Listing from '../src/models/Listing';
 import { extractPropertyType } from '../src/lib/whatsapp-listing-parser';
 import { buildCanonicalListingTitle } from '../src/lib/listing-title';
-import { ensureUniqueListingSlug } from '../src/lib/listing-slug';
+import { ensureUniqueListingSlug, withSlugHistoryUpdate } from '../src/lib/listing-slug';
 
 function parseArgs() {
   const argv = process.argv.slice(2);
@@ -63,6 +63,7 @@ type ListingRow = {
   _id: mongoose.Types.ObjectId;
   title?: string;
   description?: string;
+  originalDescription?: string;
   listingType?: string;
   propertyType?: string;
   propertyTypes?: string[];
@@ -119,7 +120,7 @@ async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
 
   const rows = (await Listing.find({})
-    .select('_id title description listingType propertyType propertyTypes bedrooms area location slug')
+    .select('_id title description originalDescription listingType propertyType propertyTypes bedrooms area location slug')
     .lean()
     .exec()) as ListingRow[];
 
@@ -145,10 +146,13 @@ async function main() {
   for (const row of rows) {
     scanned++;
     const current = String(row.propertyType ?? '').toLowerCase();
-    // Classify from the description (original post for imports). The title is
-    // auto-derived from propertyType, so feeding it back in would re-confirm a
-    // wrong type (e.g. a title of "Office at ..." would re-pick office).
-    const source = String(row.description ?? '').trim() || String(row.title ?? '');
+    // Classify from the original post when we have it. Rewritten HTML often
+    // repeats the (wrong) stored type ("a house in …"), which would re-confirm
+    // the mistake. Title is also auto-derived from propertyType.
+    const source =
+      String(row.originalDescription ?? '').trim() ||
+      String(row.description ?? '').trim() ||
+      String(row.title ?? '');
     const suggested = extractPropertyType(source);
 
     if (!suggested || suggested === current) continue;
@@ -201,17 +205,16 @@ async function main() {
       excludeId: String(row._id),
     });
 
-    await Listing.updateOne(
-      { _id: row._id },
-      {
-        $set: {
-          propertyType: suggested,
-          propertyTypes: newPropertyTypes,
-          title: newTitle,
-          slug,
-        },
-      }
-    );
+    const updateOp: Record<string, unknown> = {
+      $set: {
+        propertyType: suggested,
+        propertyTypes: newPropertyTypes,
+        title: newTitle,
+      },
+    };
+    withSlugHistoryUpdate(updateOp, row.slug, slug);
+
+    await Listing.updateOne({ _id: row._id }, updateOp);
     applied++;
   }
 

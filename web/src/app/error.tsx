@@ -14,10 +14,14 @@ export default function Error({
     console.error(error);
   }, [error]);
 
+  const msg = error?.message?.toLowerCase() ?? '';
   const isDbError =
-    error?.message?.includes('ECONNREFUSED') ||
-    error?.message?.toLowerCase().includes('mongodb') ||
-    error?.message?.includes('querySrv');
+    msg.includes('econnrefused') ||
+    msg.includes('mongodb') ||
+    msg.includes('querysrv') ||
+    msg.includes('invalid scheme') ||
+    msg.includes('server selection') ||
+    msg.includes('mongo network');
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">

@@ -1,19 +1,34 @@
 import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { SocialAuthButtons } from '../../components/SocialAuthButtons';
+import { colors, radius } from '../../lib/theme';
+import { useAppSafeArea } from '../../lib/safe-area';
 
 const PASSWORD_HINT = 'At least 8 characters, with uppercase, lowercase, and a number';
 
 export default function SignUpScreen() {
   const router = useRouter();
   const { setAuth } = useAuth();
+  const { top: insetTop, bottom: insetBottom } = useAppSafeArea();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,6 +43,10 @@ export default function SignUpScreen() {
     }
     if (p.length < 8) {
       setError(PASSWORD_HINT);
+      return;
+    }
+    if (!accepted) {
+      setError('Please accept the Terms of Service and Privacy Policy');
       return;
     }
     setLoading(true);
@@ -61,56 +80,81 @@ export default function SignUpScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Name</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="Your name"
-          placeholderTextColor="#94a3b8"
-          autoCapitalize="words"
-          editable={!loading}
-        />
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="you@example.com"
-          placeholderTextColor="#94a3b8"
-          autoCapitalize="none"
-          keyboardType="email-address"
-          editable={!loading}
-        />
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="••••••••"
-          placeholderTextColor="#94a3b8"
-          secureTextEntry
-          editable={!loading}
-        />
-        <Text style={styles.hint}>{PASSWORD_HINT}</Text>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        <Pressable
-          style={[styles.button, loading && styles.buttonDisabled]}
-          onPress={handleSubmit}
-          disabled={loading}
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingTop: insetTop + 8, paddingBottom: Math.max(insetBottom, 24) },
+          ]}
+          keyboardShouldPersistTaps="handled"
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign up</Text>}
-        </Pressable>
-        <SocialAuthButtons onError={setError} disabled={loading} />
-        <Pressable style={styles.link} onPress={() => router.push('/auth/signin')}>
-          <Text style={styles.linkText}>Already have an account? Sign in</Text>
-        </Pressable>
+          <Pressable onPress={() => router.back()} style={styles.back} hitSlop={12}>
+            <Ionicons name="close" size={26} color={colors.ink} />
+          </Pressable>
+          <View style={styles.logo}>
+            <Ionicons name="home" size={26} color="#fff" />
+          </View>
+          <Text style={styles.title}>Create your account</Text>
+          <Text style={styles.sub}>Save homes and list properties across Nigeria.</Text>
+
+          <Text style={styles.label}>Name</Text>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="Your name"
+            placeholderTextColor={colors.faint}
+            autoCapitalize="words"
+            editable={!loading}
+          />
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder="you@example.com"
+            placeholderTextColor={colors.faint}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            editable={!loading}
+          />
+          <Text style={styles.label}>Password</Text>
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            placeholderTextColor={colors.faint}
+            secureTextEntry
+            editable={!loading}
+          />
+          <Text style={styles.hint}>{PASSWORD_HINT}</Text>
+          <Pressable style={styles.checkRow} onPress={() => setAccepted((v) => !v)}>
+            <Ionicons
+              name={accepted ? 'checkbox' : 'square-outline'}
+              size={22}
+              color={accepted ? colors.primary : colors.faint}
+            />
+            <Text style={styles.checkText}>
+              I agree to the{' '}
+              <Text style={styles.legalLink} onPress={() => router.push('/legal/terms')}>
+                Terms of Service
+              </Text>{' '}
+              and{' '}
+              <Text style={styles.legalLink} onPress={() => router.push('/legal/privacy')}>
+                Privacy Policy
+              </Text>
+            </Text>
+          </Pressable>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Pressable style={[styles.button, loading && { opacity: 0.7 }]} onPress={handleSubmit} disabled={loading}>
+            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Create account</Text>}
+          </Pressable>
+          <SocialAuthButtons onError={setError} disabled={loading} />
+          <Pressable style={styles.link} onPress={() => router.push('/auth/signin')}>
+            <Text style={styles.linkText}>Already have an account? Sign in</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -118,32 +162,45 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
-  flex: { flex: 1 },
-  scroll: { padding: 24, paddingTop: 16 },
-  label: { fontSize: 14, fontWeight: '600', color: '#334155', marginBottom: 6 },
+  container: { flex: 1, backgroundColor: colors.bg },
+  scroll: { paddingHorizontal: 24 },
+  back: { alignSelf: 'flex-start', marginBottom: 12 },
+  logo: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  title: { fontSize: 28, fontWeight: '800', color: colors.ink, letterSpacing: -0.4 },
+  sub: { fontSize: 15, color: colors.muted, marginTop: 6, marginBottom: 24 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.body, marginBottom: 6 },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingVertical: 12,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingVertical: 14,
     paddingHorizontal: 14,
     fontSize: 16,
     marginBottom: 16,
-    color: '#0f172a',
+    color: colors.ink,
   },
-  hint: { fontSize: 12, color: '#64748b', marginBottom: 8 },
-  error: { color: '#dc2626', fontSize: 14, marginBottom: 12 },
+  hint: { fontSize: 12, color: colors.muted, marginTop: -8, marginBottom: 12 },
+  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
+  checkText: { flex: 1, fontSize: 13, color: colors.body, lineHeight: 20 },
+  error: { color: colors.danger, fontSize: 14, marginBottom: 12 },
   button: {
-    backgroundColor: '#0ea5e9',
-    paddingVertical: 14,
-    borderRadius: 10,
+    backgroundColor: colors.primary,
+    paddingVertical: 16,
+    borderRadius: radius.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 4,
   },
-  buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link: { alignItems: 'center', marginTop: 20 },
-  linkText: { color: '#0ea5e9', fontSize: 15 },
+  linkText: { color: colors.primary, fontSize: 15, fontWeight: '600' },
+  legalLink: { color: colors.primary, fontWeight: '600' },
 });

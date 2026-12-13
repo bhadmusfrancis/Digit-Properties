@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Listing = {
   _id: string;
@@ -15,6 +16,7 @@ type Listing = {
   formattedPrice?: string;
   createdBy?: { name?: string; email?: string };
   images?: Array<{ url: string }>;
+  videos?: Array<{ url: string }>;
   soldAt?: string | null;
   rentedAt?: string | null;
   facebookPostId?: string | null;
@@ -58,8 +60,8 @@ function sortAdminListings(listings: Listing[], sortKey: SortKey, sortAsc: boole
   copy.sort((a, b) => {
     switch (sortKey) {
       case 'image': {
-        const ha = a.images?.[0]?.url ? 1 : 0;
-        const hb = b.images?.[0]?.url ? 1 : 0;
+        const ha = a.images?.[0]?.url || a.videos?.[0]?.url ? 1 : 0;
+        const hb = b.images?.[0]?.url || b.videos?.[0]?.url ? 1 : 0;
         if (ha !== hb) return (ha - hb) * dir;
         return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
       }
@@ -272,11 +274,8 @@ export default function AdminListingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={[styles.header, { paddingTop: topPad }]}>
-        <Pressable onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></Pressable>
-        <Text style={styles.title}>Listings</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <ScreenHeader title="Listings" />
       {loading ? (
         <ActivityIndicator size="large" color="#0d9488" style={styles.loader} />
       ) : (

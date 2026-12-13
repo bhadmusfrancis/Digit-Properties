@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import SocialAuthButtons from '@/components/auth/SocialAuthButtons';
+import { OpenInApp } from '@/components/auth/OpenInApp';
 
 function SignInForm() {
   const [email, setEmail] = useState('');
@@ -44,6 +45,8 @@ function SignInForm() {
       <p className="mt-1 text-xs text-gray-500">
         By signing in you agree to our <Link href="/terms" className="text-primary-600 hover:underline">Terms of Service</Link> and <Link href="/privacy" className="text-primary-600 hover:underline">Privacy Policy</Link>.
       </p>
+
+      {searchParams.get('app') === '1' && <OpenInApp deepLink="digitproperties://auth/signin" />}
 
       <SocialAuthButtons callbackUrl={callbackUrl} />
 

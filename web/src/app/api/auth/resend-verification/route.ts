@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       const first = parsed.error.errors[0];
       return NextResponse.json({ error: first?.message ?? 'Invalid input' }, { status: 400 });
     }
-    const { email } = parsed.data;
+    const { email, client } = parsed.data;
     await dbConnect();
     const user = await User.findOne({ email });
     if (!user) {
@@ -36,7 +36,8 @@ export async function POST(req: Request) {
     user.emailVerificationToken = emailVerificationToken;
     user.emailVerificationExpires = emailVerificationExpires;
     await user.save();
-    const verifyUrl = `${APP_URL}/api/auth/verify-email?token=${encodeURIComponent(emailVerificationToken)}`;
+    const appParam = client === 'app' ? '&app=1' : '';
+    const verifyUrl = `${APP_URL}/api/auth/verify-email?token=${encodeURIComponent(emailVerificationToken)}${appParam}`;
     const result = await sendVerificationEmail(user.email, user.name, verifyUrl);
     if (!result.ok) {
       console.error('[resend-verification] send failed for', user.email);

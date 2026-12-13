@@ -1,0 +1,13 @@
+# Keep EAS archives small; npm install happens on the builder.
+node_modules/
+.expo/
+dist/
+store/
+*.log
+.env
+.env.*
+!.env.example
+android/app/build/
+android/.gradle/
+ios/Pods/
+ios/build/

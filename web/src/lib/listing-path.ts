@@ -16,3 +16,25 @@ export function getListingPublicPath(listing: { _id?: string | { toString(): str
   const segment = getListingPathSegment(listing);
   return segment ? `/listings/${segment}` : '/listings';
 }
+
+const LISTING_PATH_RESERVED = new Set(['in', 'new']);
+
+/**
+ * Public listing URL pieces used to 301 old slugs / ObjectIds onto the canonical slug
+ * without touching location browse pages (`/listings/in/...`) or `/listings/new`.
+ */
+export function parsePublicListingPath(pathname: string): {
+  segment: string;
+  suffix: string;
+} | null {
+  const match = pathname.match(/^\/listings\/([^/]+)(\/.*)?$/);
+  if (!match) return null;
+  let segment = match[1] ?? '';
+  try {
+    segment = decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+  if (!segment || LISTING_PATH_RESERVED.has(segment)) return null;
+  return { segment, suffix: match[2] ?? '' };
+}

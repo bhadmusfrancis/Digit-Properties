@@ -69,8 +69,4 @@ export const shadow = {
   },
 };
 
-export const LEGAL_URLS = {
-  privacy: 'https://www.digitproperties.com/privacy',
-  terms: 'https://www.digitproperties.com/terms',
-  support: 'https://www.digitproperties.com/contact',
-} as const;
+

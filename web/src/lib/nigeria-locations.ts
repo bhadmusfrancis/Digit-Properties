@@ -142,7 +142,7 @@ export const NIGERIA_STATE_CITY_SUBURBS: StateCitiesSuburbs = {
     Kumo: ['Kumo', 'Pindiga'],
     Bajoga: ['Bajoga', 'Dadin Kowa'],
     Billiri: ['Billiri Town', 'Kaltungo', 'Tangale'],
-    Dukku: ['Dukku Town', 'Wawa'],
+    Dukku: ['Dukku Town'],
   },
   Imo: {
     Owerri: ['Aladinma', 'Ikenegbu', 'Douglas', 'Wetheral', 'New Owerri', 'World Bank', 'Amakohia', 'Orogwe', 'Orji', 'Nekede', 'Eziobodo', 'Ihiagwa', 'Naze', 'Egbu'],
@@ -198,7 +198,10 @@ export const NIGERIA_STATE_CITY_SUBURBS: StateCitiesSuburbs = {
     Ogugu: ['Ogugu', 'Olamaboro'],
   },
   Kwara: {
-    Ilorin: ['GRA', 'Tanke', 'Sango', 'Oja Iya', 'Pakata', 'Adewole', 'Zango', 'Kulende', 'Unity', 'Oloje', 'Ita Amodu', 'Oko Erin', 'Oko Oba', 'Oke Oyi', 'Oke Ose', 'Gaa Akanbi', 'Fufu', 'Ojoku'],
+    Ilorin: [
+      'GRA', 'Tanke', 'Sango', 'Oja Iya', 'Pakata', 'Adewole', 'Zango', 'Kulende', 'Unity', 'Oloje',
+      'Ita Amodu', 'Oko Erin', 'Oko Oba', 'Oke Oyi', 'Oke Ose', 'Gaa Akanbi', 'Fufu', 'Ojoku',
+    ],
     Offa: ['Offa Town', 'Ilemona', 'Erin Ile'],
     'Omu Aran': ['Omu Aran', 'Arandun', 'Oko'],
     Lafiagi: ['Lafiagi', 'Tsaragi', 'Pategi'],
@@ -210,6 +213,9 @@ export const NIGERIA_STATE_CITY_SUBURBS: StateCitiesSuburbs = {
       'Ajao Estate', 'Ojodu', 'Maryland', 'Anthony', 'Palmgrove', 'GRA Ikeja', 'Opebi Link', 'Simpson',
       'Awolowo Way', 'Ikeja City Mall', 'Oba Akran Avenue', 'Bank Anthony Way', 'Kodesoh', 'Adeniyi Jones Avenue',
       'Opebi Road', 'Allen Junction', 'Opebi-Oregun', 'Ojodu Berger', 'Ikeja Under Bridge', 'Computer Village',
+      // Street named after another city; do not resolve as Ibadan
+      'Ibadan Close', 'Sheraton Hotel',
+
     ],
     'Lagos Island': [
       'Marina', 'Isale Eko', 'Idumota', 'Obalende', 'Tinubu', 'Broad Street', 'Nnamdi Azikiwe', 'Balogun',
@@ -223,6 +229,9 @@ export const NIGERIA_STATE_CITY_SUBURBS: StateCitiesSuburbs = {
       'Ikoyi', 'Ikoyi GRA', 'Bourdillon', 'Gerrard Road', 'Glover Road', 'Alfred Rewane', 'Queen Drive',
       'Parkview', 'Lugard Avenue', 'Ribadu Road', 'Thompson Avenue', 'Osborne Road', 'Ikoyi Club',
       'Banana Island',
+      // Also an Ibadan road; chat copy usually pairs this with Ikoyi
+      'Awolowo Road', 'Ademola Street', 'Keffi Road', 'Aunty Ayo',
+      'Southwest Ikoyi', 'South West Ikoyi', 'Old Ikoyi',
     ],
     Lekki: [
       'Lekki Phase 1', 'Lekki Phase 2', 'Chevron', 'Admiralty Way', 'Osapa', 'Osapa London', 'Jakande',
@@ -287,7 +296,7 @@ export const NIGERIA_STATE_CITY_SUBURBS: StateCitiesSuburbs = {
     'Ijebu Ode': ['Ijebu Ode Town', 'Obalende', 'Ita Osun'],
     Ota: ['Ota Town', 'Sango', 'Agbara', 'Ado-Odo'],
     Ilaro: ['Ilaro Town', 'Ota'],
-    Mowe: ['Mowe', 'Ofada', 'Ibafo', 'Magboro', 'Ajura'],
+    Mowe: ['Mowe', 'Ofada', 'Ibafo', 'Magboro', 'Ajura', 'Wawa'],
     Ikenne: ['Ikenne Town', 'Remo'],
     Ayetoro: ['Ayetoro', 'Igbogila'],
   },

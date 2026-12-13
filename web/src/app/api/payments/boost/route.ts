@@ -132,7 +132,10 @@ export async function POST(req: Request) {
         amount: amount * 100,
         reference: ref,
         metadata: { listingId, userId: session.user.id, purpose: 'boost_listing', boostPackage: packageId ?? 'starter' },
-        callback_url: `${baseUrl}/dashboard/boost?success=true`,
+        callback_url:
+          body?.client === 'app'
+            ? 'digitproperties://payment-complete'
+            : `${baseUrl}/dashboard/boost?success=true`,
       }),
     });
     const data = await res.json();

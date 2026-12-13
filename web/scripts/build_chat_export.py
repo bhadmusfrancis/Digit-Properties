@@ -134,7 +134,9 @@ def main() -> None:
     print(f"Similar duplicates removed (keeping first): {n_drop_sim}")
     print(f"Final messages: {len(deduped)}")
     if unmatched:
-        print("Senders with no contact match (count):", len(unmatched))
+        print("Senders with no known number (count):", len(unmatched))
+        for name, count in sorted(unmatched.items(), key=lambda x: (-x[1], x[0].lower())):
+            print(f"  - {name} ({count} message(s))")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
+import { ScreenHeader } from '../../../components/ScreenHeader';
 
 const TEAL = '#0d9488';
 
@@ -91,11 +92,9 @@ export default function EditListingScreen() {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={[styles.container, { paddingTop: topPad }]}>
-      <Pressable onPress={() => router.back()} style={styles.backWrap}>
-        <Text style={styles.backText}>← Back</Text>
-      </Pressable>
-      <Text style={styles.title}>Edit listing</Text>
+    <View style={styles.scroll}>
+      <ScreenHeader title="Edit listing" />
+      <ScrollView contentContainerStyle={styles.container}>
       {listingStatus === 'pending_approval' ? (
         <View style={styles.pendingBanner}>
           <Text style={styles.pendingBannerTitle}>Pending approval</Text>
@@ -139,7 +138,8 @@ export default function EditListingScreen() {
         {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>Save changes</Text>}
       </Pressable>
       <View style={{ height: 40 }} />
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
