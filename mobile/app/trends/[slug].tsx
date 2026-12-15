@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getApiUrl } from '../../lib/api';
 import { AppImage } from '../../components/AppImage';
 import { TrendHtmlBody } from '../../components/TrendHtmlBody';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { BackToTop } from '../../components/BackToTop';
+import { bottomNavHeight } from '../../components/BottomNav';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Post = {
   _id: string;
@@ -27,6 +30,9 @@ export default function TrendPostScreen() {
   const router = useRouter();
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
+  const scrollRef = useRef<ScrollView>(null);
+  const [showTop, setShowTop] = useState(false);
+  const { bottom: insetBottom } = useSafeAreaInsets();
 
   useEffect(() => {
     if (!slug) return;
@@ -59,7 +65,12 @@ export default function TrendPostScreen() {
   return (
     <View style={styles.scroll}>
       <ScreenHeader title="Trends" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        onScroll={(e) => setShowTop(e.nativeEvent.contentOffset.y > 900)}
+        scrollEventThrottle={120}
+      >
       <Text style={styles.category}>{post.category}</Text>
       <Text style={styles.title}>{post.title}</Text>
       {(post.author || post.publishedAt) && (
@@ -93,6 +104,11 @@ export default function TrendPostScreen() {
         </View>
       ) : null}
       </ScrollView>
+      <BackToTop
+        visible={showTop}
+        bottom={bottomNavHeight(insetBottom) + 20}
+        onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+      />
     </View>
   );
 }

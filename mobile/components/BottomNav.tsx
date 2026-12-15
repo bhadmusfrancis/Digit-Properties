@@ -42,6 +42,12 @@ function activeTab(pathname: string): TabId {
   return 'home';
 }
 
+/** Height of the persistent bottom nav bar for a given bottom safe inset —
+ *  used by screens with sticky bottom bars to clear the nav. */
+export function bottomNavHeight(insetBottom: number): number {
+  return 56 + Math.max(insetBottom, Platform.OS === 'android' ? 16 : 8);
+}
+
 /** Persistent bottom nav shown on stack screens so the app's tabs are always reachable. */
 export function BottomNav() {
   const pathname = usePathname();
@@ -67,10 +73,9 @@ export function BottomNav() {
   }
 
   const active = activeTab(pathname);
-  const bottom = Math.max(insetBottom, Platform.OS === 'android' ? 16 : 8);
 
   return (
-    <View style={[styles.bar, { paddingBottom: bottom, height: 56 + bottom }]}>
+    <View style={[styles.bar, { paddingBottom: bottomNavHeight(insetBottom) - 56, height: bottomNavHeight(insetBottom) }]}>
       {TABS.map((t) => {
         const focused = t.id === active;
         return (

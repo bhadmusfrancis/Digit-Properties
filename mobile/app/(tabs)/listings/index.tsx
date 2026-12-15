@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, Switch } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { getApiUrl } from '../../../lib/api';
 import { getListingCardImage } from '../../../lib/listing-media';
 import { AppImage } from '../../../components/AppImage';
 import { formatPropertyTypeLabel } from '../../../lib/constants';
+import { BackToTop } from '../../../components/BackToTop';
 
 type Listing = {
   _id: string;
@@ -37,6 +38,8 @@ export default function MyListingsTabScreen() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const listRef = useRef<FlatList>(null);
+  const [showTop, setShowTop] = useState(false);
 
   const load = useCallback(() => {
     if (!token) return;
@@ -131,9 +134,12 @@ export default function MyListingsTabScreen() {
         </View>
       ) : (
         <FlatList
+          ref={listRef}
           data={listings}
           keyExtractor={(item) => item._id}
           contentContainerStyle={styles.list}
+          onScroll={(e) => setShowTop(e.nativeEvent.contentOffset.y > 900)}
+          scrollEventThrottle={120}
           renderItem={({ item }) => {
             const isSold = !!item.soldAt;
             const isRented = !!item.rentedAt;
@@ -206,6 +212,11 @@ export default function MyListingsTabScreen() {
           }}
         />
       )}
+      <BackToTop
+        visible={showTop}
+        bottom={100}
+        onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+      />
     </View>
   );
 }

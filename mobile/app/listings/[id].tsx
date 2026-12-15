@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { HeartButton } from '../../components/HeartButton';
 import { AppImage } from '../../components/AppImage';
 import { TextPicture } from '../../components/TextPicture';
+import { BackToTop } from '../../components/BackToTop';
+import { bottomNavHeight } from '../../components/BottomNav';
+import { LocationMap } from '../../components/listing/LocationMap';
 import { VideoPlayerModal, hasInlineVideoPlayer, playVideoExternally } from '../../components/listing/VideoPlayerModal';
 import { OffersCard } from '../../components/listing/OffersCard';
 import { ReviewsCard } from '../../components/listing/ReviewsCard';
@@ -55,6 +58,8 @@ export default function ListingDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const [showTop, setShowTop] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [contact, setContact] = useState<{ agentName?: string; agentPhone?: string; agentEmail?: string } | null>(null);
   const [contactGate, setContactGate] = useState<'ok' | 'verify' | 'hidden'>('ok');
@@ -187,11 +192,15 @@ export default function ListingDetailScreen() {
     router.push(`/messages/listing/${id}`);
   };
 
+  const shareUrl = `https://www.digitproperties.com/listings/${id}`;
+  const shareText = `${title} — ${formatPrice((listing?.price as number) || 0, rentPeriod)}`;
+  const openShareLink = (url: string) => Linking.openURL(url).catch(() => {});
+
   const shareListing = async () => {
     try {
       await Share.share({
         title,
-        message: `${title} — ${formatPrice((listing?.price as number) || 0, rentPeriod)}\nhttps://www.digitproperties.com/listings/${id}`,
+        message: `${shareText}\n${shareUrl}`,
       });
     } catch {
       /* cancelled */
@@ -224,9 +233,19 @@ export default function ListingDetailScreen() {
     propertyType: listing.propertyType as string,
   });
 
+  const navH = bottomNavHeight(insetBottom);
+  const locCoordinates = (loc as { coordinates?: { lat?: number; lng?: number } }).coordinates ?? null;
+  const mapAddress = [locationLine, loc.address].filter(Boolean).join(', ');
+
   return (
     <View style={styles.flex}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 180 }}>
+      <ScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: navH + 170 }}
+        onScroll={(e) => setShowTop(e.nativeEvent.contentOffset.y > 700)}
+        scrollEventThrottle={120}
+      >
         <View>
           <ScrollView
             horizontal
@@ -333,6 +352,45 @@ export default function ListingDetailScreen() {
           <Text style={styles.views}>
             {viewCount} view{viewCount !== 1 ? 's' : ''} · {likeCount} save{likeCount !== 1 ? 's' : ''}
           </Text>
+          <View style={styles.shareRow}>
+            <Text style={styles.shareLabel}>Share</Text>
+            <Pressable
+              style={[styles.shareBtn, { backgroundColor: '#25D366' }]}
+              onPress={() =>
+                openShareLink(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`)
+              }
+              accessibilityLabel="Share on WhatsApp"
+            >
+              <Ionicons name="logo-whatsapp" size={17} color="#fff" />
+            </Pressable>
+            <Pressable
+              style={[styles.shareBtn, { backgroundColor: '#1877F2' }]}
+              onPress={() =>
+                openShareLink(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`)
+              }
+              accessibilityLabel="Share on Facebook"
+            >
+              <Ionicons name="logo-facebook" size={17} color="#fff" />
+            </Pressable>
+            <Pressable
+              style={[styles.shareBtn, { backgroundColor: '#0f172a' }]}
+              onPress={() =>
+                openShareLink(
+                  `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`
+                )
+              }
+              accessibilityLabel="Share on X"
+            >
+              <Ionicons name="logo-twitter" size={17} color="#fff" />
+            </Pressable>
+            <Pressable
+              style={[styles.shareBtn, { backgroundColor: colors.primary }]}
+              onPress={shareListing}
+              accessibilityLabel="Share via other apps"
+            >
+              <Ionicons name="share-social-outline" size={17} color="#fff" />
+            </Pressable>
+          </View>
           {createdById ? (
             <Pressable style={styles.authorRow} onPress={() => router.push(`/authors/${createdById}`)}>
               <Text style={styles.authorName} numberOfLines={1}>
@@ -361,6 +419,8 @@ export default function ListingDetailScreen() {
             </View>
           </View>
         ) : null}
+
+        <LocationMap coordinates={locCoordinates} addressLabel={mapAddress} />
 
         <OffersCard
           listingId={id}
@@ -406,9 +466,20 @@ export default function ListingDetailScreen() {
             <Text style={styles.listCtaBtnText}>List your property free →</Text>
           </View>
         </Pressable>
+
+        <Pressable style={styles.backToListings} onPress={() => router.push('/listings')}>
+          <Ionicons name="arrow-back" size={16} color={colors.primary} />
+          <Text style={styles.backToListingsText}>Back to listings</Text>
+        </Pressable>
       </ScrollView>
 
-      <View style={[styles.cta, { paddingBottom: Math.max(insetBottom, 12) }]}>
+      <BackToTop
+        visible={showTop}
+        bottom={navH + 140}
+        onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+      />
+
+      <View style={[styles.cta, { bottom: navH, paddingBottom: 14 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>
@@ -549,6 +620,24 @@ const styles = StyleSheet.create({
   stat: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statText: { fontSize: 14, fontWeight: '600', color: colors.body },
   views: { fontSize: 13, color: colors.faint, marginTop: 12 },
+  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
+  shareLabel: { fontSize: 13, fontWeight: '600', color: colors.faint, marginRight: 2 },
+  shareBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backToListings: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 20,
+    paddingVertical: 12,
+  },
+  backToListingsText: { fontSize: 15, fontWeight: '700', color: colors.primary },
   authorRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { colors } from '../../../lib/theme';
 import { SearchBar } from '../../../components/SearchBar';
 import { FilterPills } from '../../../components/FilterPills';
 import { ListingCard } from '../../../components/ListingCard';
+import { BackToTop } from '../../../components/BackToTop';
 import { ListingCardSkeleton } from '../../../components/ListingCardSkeleton';
 import { EmptyState } from '../../../components/EmptyState';
 import type { ListingCardItem } from '../../../lib/types';
@@ -46,6 +47,8 @@ export default function SearchScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const listRef = useRef<FlatList>(null);
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     if (typeof params.q === 'string') {
@@ -155,10 +158,13 @@ export default function SearchScreen() {
         </View>
       ) : (
         <FlatList
+          ref={listRef}
           data={listings}
           keyExtractor={(item) => item._id}
           renderItem={({ item }) => <ListingCard item={item} />}
           contentContainerStyle={styles.list}
+          onScroll={(e) => setShowTop(e.nativeEvent.contentOffset.y > 900)}
+          scrollEventThrottle={120}
           onEndReached={onEnd}
           onEndReachedThreshold={0.4}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -176,6 +182,11 @@ export default function SearchScreen() {
           }
         />
       )}
+      <BackToTop
+        visible={showTop}
+        bottom={100}
+        onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+      />
     </View>
   );
 }
