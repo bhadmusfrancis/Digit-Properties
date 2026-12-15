@@ -420,7 +420,11 @@ export default function ListingDetailScreen() {
           </View>
         ) : null}
 
-        <LocationMap coordinates={locCoordinates} addressLabel={mapAddress} />
+        <LocationMap
+          coordinates={locCoordinates}
+          addressLabel={mapAddress}
+          geocodeQuery={[loc.suburb, loc.city, loc.state].filter(Boolean).join(', ')}
+        />
 
         <OffersCard
           listingId={id}
@@ -479,7 +483,7 @@ export default function ListingDetailScreen() {
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
 
-      <View style={[styles.cta, { bottom: navH, paddingTop: 8, paddingBottom: 8 }]}>
+      <View style={[styles.cta, { bottom: navH - 6, paddingTop: 8, paddingBottom: 6 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>

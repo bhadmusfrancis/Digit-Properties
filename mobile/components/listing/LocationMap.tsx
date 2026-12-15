@@ -3,26 +3,34 @@ import { View, Text, StyleSheet, Pressable, Linking, ActivityIndicator } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../lib/theme';
 import { TextPicture } from '../TextPicture';
+import { AppImage } from '../AppImage';
 import { getApiUrl } from '../../lib/api';
 
-// react-native-maps is a native module — present in current builds; guard
-// anyway so older installs just see the address + directions link.
-let Maps: typeof import('react-native-maps') | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  Maps = require('react-native-maps');
-} catch {
-  Maps = null;
+// Renders an OpenStreetMap tile image + marker — pure JS, no native module or
+// API key required, so it works on every build (unlike MapView, which needs a
+// native Google Maps key baked into the manifest at build time).
+const ZOOM = 15;
+const TILE = 256;
+const MAP_HEIGHT = 180;
+
+function lonLatToTileFraction(lon: number, lat: number, z: number) {
+  const n = 2 ** z;
+  const x = ((lon + 180) / 360) * n;
+  const latRad = (lat * Math.PI) / 180;
+  const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  return { x, y };
 }
 
 type Props = {
   coordinates?: { lat?: number; lng?: number } | null;
   addressLabel: string;
+  /** Cleaner query used for geocoding (suburb/city/state), falls back to addressLabel. */
+  geocodeQuery?: string;
 };
 
 type Coords = { lat: number; lng: number };
 
-export function LocationMap({ coordinates, addressLabel }: Props) {
+export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) {
   const propCoords =
     typeof coordinates?.lat === 'number' && typeof coordinates?.lng === 'number' && !!(coordinates.lat || coordinates.lng)
       ? ({ lat: coordinates.lat, lng: coordinates.lng } as Coords)
@@ -30,16 +38,18 @@ export function LocationMap({ coordinates, addressLabel }: Props) {
   const [geoCoords, setGeoCoords] = useState<Coords | null>(null);
   const [geocoding, setGeocoding] = useState(false);
   const [geoFailed, setGeoFailed] = useState(false);
+  const [mapWidth, setMapWidth] = useState(0);
 
   const coords = propCoords ?? geoCoords;
+  const query = geocodeQuery || addressLabel;
 
   // Mirror the web: the map must display even when the listing has no stored
   // coordinates, so resolve the address through the app's geocode endpoint.
   useEffect(() => {
-    if (propCoords || !addressLabel) return;
+    if (propCoords || !query) return;
     let cancelled = false;
     setGeocoding(true);
-    fetch(getApiUrl('geocode', { q: addressLabel }))
+    fetch(getApiUrl('geocode', { q: query }))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (cancelled) return;
@@ -55,17 +65,35 @@ export function LocationMap({ coordinates, addressLabel }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [propCoords, addressLabel]);
+  }, [propCoords, query]);
 
   if (!addressLabel && !coords) return null;
 
   const destination = coords ? `${coords.lat},${coords.lng}` : addressLabel;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+  const viewUrl = coords
+    ? `https://www.openstreetmap.org/?mlat=${coords.lat}&mlon=${coords.lng}#map=${ZOOM}/${coords.lat}/${coords.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLabel)}`;
   const openDirections = () => Linking.openURL(directionsUrl).catch(() => {});
 
-  const MapView = Maps?.default;
-  const Marker = Maps?.Marker;
-  const showMap = !!coords && !!MapView && !!Marker;
+  let tileUrl: string | null = null;
+  let tileTop = 0;
+  let markerLeft = '50%' as `${number}%`;
+  let markerTop = '50%' as `${number}%`;
+  if (coords) {
+    const { x, y } = lonLatToTileFraction(coords.lng, coords.lat, ZOOM);
+    const tx = Math.floor(x);
+    const ty = Math.floor(y);
+    const fx = x - tx;
+    const fy = y - ty;
+    tileUrl = `https://tile.openstreetmap.org/${ZOOM}/${tx}/${ty}.png`;
+    // Stretch the 256px tile to the card width, then vertically center the
+    // marker within the MAP_HEIGHT window (clamped so the map stays covered).
+    const w = mapWidth || TILE;
+    tileTop = Math.min(0, Math.max(MAP_HEIGHT - w, MAP_HEIGHT / 2 - fy * w));
+    markerLeft = `${fx * 100}%`;
+    markerTop = `${fy * 100}%`;
+  }
 
   return (
     <View style={styles.card}>
@@ -77,31 +105,24 @@ export function LocationMap({ coordinates, addressLabel }: Props) {
         </View>
       ) : null}
 
-      {showMap ? (
-        <Pressable onPress={openDirections} accessibilityLabel="Open directions in Maps">
-          <MapView
-            style={styles.map}
-            initialRegion={{
-              latitude: coords!.lat,
-              longitude: coords!.lng,
-              latitudeDelta: 0.01,
-              longitudeDelta: 0.01,
-            }}
-            scrollEnabled={false}
-            zoomEnabled={false}
-            pitchEnabled={false}
-            rotateEnabled={false}
-            pointerEvents="none"
-          >
-            <Marker coordinate={{ latitude: coords!.lat, longitude: coords!.lng }} />
-          </MapView>
+      {tileUrl ? (
+        <Pressable onPress={() => Linking.openURL(viewUrl).catch(() => {})} accessibilityLabel="View location on map">
+          <View style={styles.mapClip} onLayout={(e) => setMapWidth(e.nativeEvent.layout.width)}>
+            <View style={[styles.mapInner, { top: tileTop, width: mapWidth || '100%', height: mapWidth || '100%' }]}>
+              <AppImage uri={tileUrl} style={styles.tile} resizeMode="cover" fallbackLabel="Map" />
+              <View style={[styles.markerWrap, { left: markerLeft, top: markerTop }]}>
+                <Ionicons name="location" size={30} color="#dc2626" />
+              </View>
+            </View>
+            <Text style={styles.attribution}>© OpenStreetMap</Text>
+          </View>
         </Pressable>
       ) : geocoding ? (
-        <View style={[styles.map, styles.mapLoading]}>
+        <View style={[styles.mapClip, styles.mapLoading]}>
           <ActivityIndicator color={colors.primary} />
         </View>
-      ) : !geoFailed && addressLabel ? (
-        <Pressable style={styles.map} onPress={openDirections}>
+      ) : !geoFailed ? (
+        <Pressable style={styles.mapClip} onPress={openDirections}>
           <TextPicture label="Map" style={StyleSheet.absoluteFill} />
         </Pressable>
       ) : null}
@@ -127,7 +148,26 @@ const styles = StyleSheet.create({
   section: { fontSize: 16, fontWeight: '700', color: colors.ink, marginBottom: 10 },
   addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 12 },
   addr: { flex: 1, fontSize: 14, color: colors.body, lineHeight: 20 },
-  map: { width: '100%', height: 180, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.line },
+  mapClip: {
+    width: '100%',
+    height: MAP_HEIGHT,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.line,
+  },
+  mapInner: { position: 'absolute', left: 0 },
+  tile: { width: '100%', height: '100%' },
+  markerWrap: { position: 'absolute', transform: [{ translateX: -15 }, { translateY: -30 }] },
+  attribution: {
+    position: 'absolute',
+    right: 4,
+    bottom: 2,
+    fontSize: 9,
+    color: '#475569',
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    paddingHorizontal: 3,
+    borderRadius: 2,
+  },
   mapLoading: { alignItems: 'center', justifyContent: 'center' },
   dirBtn: {
     marginTop: 12,
