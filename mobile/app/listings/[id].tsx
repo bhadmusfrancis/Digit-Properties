@@ -235,7 +235,14 @@ export default function ListingDetailScreen() {
 
   const navH = bottomNavHeight(insetBottom);
   const locCoordinates = (loc as { coordinates?: { lat?: number; lng?: number } }).coordinates ?? null;
-  const mapAddress = [locationLine, loc.address].filter(Boolean).join(', ');
+  // loc.address is free text — WhatsApp imports often embed the whole original
+  // message there, which would render as a second "description". Show the
+  // structured location line; fall back to a trimmed, markup-stripped address.
+  const cleanAddress = (loc.address || '')
+    .replace(/[*_~]/g, '')
+    .split(/\n|note:/i)[0]
+    .trim();
+  const mapAddress = locationLine || (cleanAddress.length <= 120 ? cleanAddress : cleanAddress.slice(0, 120) + '…');
 
   return (
     <View style={styles.flex}>
@@ -403,7 +410,9 @@ export default function ListingDetailScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.section}>About this home</Text>
+          <Text style={styles.section}>
+            About this {formatPropertyTypeLabel(String(listing?.propertyType || '')).toLowerCase() || 'home'}
+          </Text>
           <Text style={styles.desc}>{description}</Text>
         </View>
 

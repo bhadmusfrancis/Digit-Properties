@@ -75,7 +75,15 @@ export function BottomNav() {
   const active = activeTab(pathname);
 
   return (
-    <View style={[styles.bar, { paddingBottom: bottomNavHeight(insetBottom) - 56, height: bottomNavHeight(insetBottom) }]}>
+    <View
+      style={[
+        styles.bar,
+        {
+          paddingBottom: bottomNavHeight(insetBottom) - 56,
+          height: bottomNavHeight(insetBottom),
+        },
+      ]}
+    >
       {TABS.map((t) => {
         const focused = t.id === active;
         return (
