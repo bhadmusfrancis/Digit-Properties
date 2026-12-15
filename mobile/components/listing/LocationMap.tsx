@@ -1,17 +1,29 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Linking, ActivityIndicator, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../lib/theme';
 import { TextPicture } from '../TextPicture';
-import { AppImage } from '../AppImage';
 import { getApiUrl } from '../../lib/api';
 
-// Renders an OpenStreetMap tile image + marker — pure JS, no native module or
-// API key required, so it works on every build (unlike MapView, which needs a
-// native Google Maps key baked into the manifest at build time).
+// Renders a map tile image + marker — pure JS, no native module or API key
+// required, so it works on every build (unlike MapView, which needs a native
+// Google Maps key baked into the manifest at build time).
 const ZOOM = 15;
-const TILE = 256;
 const MAP_HEIGHT = 180;
+
+// tile.openstreetmap.org returns 403 for React Native's default image UA, so
+// CARTO's app-friendly basemap is primary; OSM with a proper UA is the fallback.
+const TILE_PROVIDERS: { url: (z: number, x: number, y: number) => string; headers?: Record<string, string>; credit: string }[] = [
+  {
+    url: (z, x, y) => `https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
+    credit: '© OpenStreetMap © CARTO',
+  },
+  {
+    url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+    headers: { 'User-Agent': 'DigitProperties/1.0 (+https://www.digitproperties.com)' },
+    credit: '© OpenStreetMap',
+  },
+];
 
 function lonLatToTileFraction(lon: number, lat: number, z: number) {
   const n = 2 ** z;
@@ -39,6 +51,7 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
   const [geocoding, setGeocoding] = useState(false);
   const [geoFailed, setGeoFailed] = useState(false);
   const [mapWidth, setMapWidth] = useState(0);
+  const [providerIdx, setProviderIdx] = useState(0);
 
   const coords = propCoords ?? geoCoords;
   const query = geocodeQuery || addressLabel;
@@ -86,10 +99,10 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
     const ty = Math.floor(y);
     const fx = x - tx;
     const fy = y - ty;
-    tileUrl = `https://tile.openstreetmap.org/${ZOOM}/${tx}/${ty}.png`;
+    tileUrl = TILE_PROVIDERS[providerIdx]?.url(ZOOM, tx, ty) ?? null;
     // Stretch the 256px tile to the card width, then vertically center the
     // marker within the MAP_HEIGHT window (clamped so the map stays covered).
-    const w = mapWidth || TILE;
+    const w = mapWidth || 256;
     tileTop = Math.min(0, Math.max(MAP_HEIGHT - w, MAP_HEIGHT / 2 - fy * w));
     markerLeft = `${fx * 100}%`;
     markerTop = `${fy * 100}%`;
@@ -109,12 +122,18 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
         <Pressable onPress={() => Linking.openURL(viewUrl).catch(() => {})} accessibilityLabel="View location on map">
           <View style={styles.mapClip} onLayout={(e) => setMapWidth(e.nativeEvent.layout.width)}>
             <View style={[styles.mapInner, { top: tileTop, width: mapWidth || '100%', height: mapWidth || '100%' }]}>
-              <AppImage uri={tileUrl} style={styles.tile} resizeMode="cover" fallbackLabel="Map" />
+              <Image
+                key={tileUrl}
+                source={{ uri: tileUrl, headers: TILE_PROVIDERS[providerIdx]?.headers }}
+                style={styles.tile}
+                resizeMode="cover"
+                onError={() => setProviderIdx((i) => (i + 1 < TILE_PROVIDERS.length ? i + 1 : i))}
+              />
               <View style={[styles.markerWrap, { left: markerLeft, top: markerTop }]}>
                 <Ionicons name="location" size={30} color="#dc2626" />
               </View>
             </View>
-            <Text style={styles.attribution}>© OpenStreetMap</Text>
+            <Text style={styles.attribution}>{TILE_PROVIDERS[providerIdx]?.credit || '© OpenStreetMap'}</Text>
           </View>
         </Pressable>
       ) : geocoding ? (
