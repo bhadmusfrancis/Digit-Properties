@@ -479,7 +479,7 @@ export default function ListingDetailScreen() {
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
 
-      <View style={[styles.cta, { bottom: navH, paddingBottom: 14 }]}>
+      <View style={[styles.cta, { bottom: navH, paddingTop: 8, paddingBottom: 8 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>
