@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../../lib/api';
 import { ListingCard } from '../ListingCard';
 import type { ListingCardItem } from '../../lib/types';
-import { colors } from '../../lib/theme';
+import { colors, radius } from '../../lib/theme';
 
 const PAGE_SIZE = 12;
-/** Infinite scroll only until this many similar listings; then require "Load more". */
+/** Auto-load only until this many similar listings; then require "Load more" (matches web). */
 const AUTO_LOAD_LIMIT = 60;
 
 export function SimilarListings({ listingId }: { listingId: string }) {
@@ -18,7 +19,7 @@ export function SimilarListings({ listingId }: { listingId: string }) {
 
   const loadMore = useCallback(
     async (initial = false) => {
-      if (loadingRef.current || (!hasMore && !initial)) return;
+      if (loadingRef.current) return;
       loadingRef.current = true;
       if (!initial) setLoadingMore(true);
       try {
@@ -39,13 +40,21 @@ export function SimilarListings({ listingId }: { listingId: string }) {
         setLoaded(true);
       }
     },
-    [listingId, hasMore, items.length]
+    [listingId, items.length]
   );
 
   useEffect(() => {
     loadMore(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId]);
+
+  // Auto-load following pages until AUTO_LOAD_LIMIT, like the web's
+  // IntersectionObserver-driven infinite list.
+  useEffect(() => {
+    if (loaded && hasMore && items.length > 0 && items.length < AUTO_LOAD_LIMIT) {
+      loadMore();
+    }
+  }, [loaded, hasMore, items.length, loadMore]);
 
   if (!loaded) return null;
   if (items.length === 0) return null;
@@ -55,50 +64,68 @@ export function SimilarListings({ listingId }: { listingId: string }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.head}>
-        <Text style={styles.section}>Similar properties</Text>
-        <Text style={styles.sub}>Same property type · with photos or videos · closest first</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.section}>Similar properties</Text>
+          <Text style={styles.sub}>Same property type · with photos or videos · closest first</Text>
+        </View>
+        <View style={styles.countBadge}>
+          <Ionicons name="albums-outline" size={13} color={colors.primaryDark} />
+          <Text style={styles.countText}>{items.length}</Text>
+        </View>
       </View>
-      <FlatList
-        horizontal
-        data={items}
-        keyExtractor={(l) => l._id}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-        renderItem={({ item }) => <ListingCard item={item} compact />}
-        onEndReached={() => {
-          if (shouldAutoLoad) loadMore();
-        }}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          loadingMore ? (
-            <ActivityIndicator color={colors.primary} style={styles.footer} />
-          ) : hasMore && !shouldAutoLoad ? (
-            <Pressable style={styles.loadMore} onPress={() => loadMore()}>
-              <Text style={styles.loadMoreText}>Load more</Text>
-            </Pressable>
-          ) : null
-        }
-      />
+
+      <View style={styles.list}>
+        {items.map((l) => (
+          <ListingCard key={l._id} item={l} />
+        ))}
+      </View>
+
+      {loadingMore && shouldAutoLoad ? (
+        <ActivityIndicator color={colors.primary} style={styles.footer} />
+      ) : hasMore && !shouldAutoLoad ? (
+        <Pressable style={styles.loadMore} onPress={() => loadMore()}>
+          {loadingMore ? (
+            <ActivityIndicator color={colors.primaryDark} />
+          ) : (
+            <Text style={styles.loadMoreText}>Load more similar properties</Text>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 20 },
-  head: { marginHorizontal: 16, marginBottom: 12 },
-  section: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  wrap: { marginTop: 24 },
+  head: {
+    marginHorizontal: 16,
+    marginBottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  section: { fontSize: 18, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   sub: { fontSize: 12, color: colors.faint, marginTop: 3 },
-  row: { paddingHorizontal: 16, paddingBottom: 4 },
-  footer: { alignSelf: 'center', marginHorizontal: 20 },
+  countBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+  },
+  countText: { color: colors.primaryDark, fontSize: 12, fontWeight: '700' },
+  list: { paddingHorizontal: 16 },
+  footer: { marginVertical: 14 },
   loadMore: {
     alignSelf: 'center',
-    marginLeft: 8,
-    marginRight: 24,
+    marginTop: 4,
+    marginBottom: 8,
     backgroundColor: colors.primarySoft,
-    paddingHorizontal: 18,
+    paddingHorizontal: 22,
     paddingVertical: 12,
-    borderRadius: 12,
-    justifyContent: 'center',
+    borderRadius: radius.md,
   },
   loadMoreText: { color: colors.primaryDark, fontSize: 14, fontWeight: '700' },
 });

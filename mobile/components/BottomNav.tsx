@@ -5,10 +5,10 @@ import { usePathname, useRouter } from 'expo-router';
 import { useAppSafeArea } from '../lib/safe-area';
 import { colors } from '../lib/theme';
 
-type TabId = 'explore' | 'search' | 'saved' | 'account';
+type TabId = 'home' | 'search' | 'saved' | 'account';
 
 const TABS: { id: TabId; label: string; icon: keyof typeof Ionicons.glyphMap; iconActive: keyof typeof Ionicons.glyphMap; href: string }[] = [
-  { id: 'explore', label: 'Explore', icon: 'compass-outline', iconActive: 'compass', href: '/(tabs)/home' },
+  { id: 'home', label: 'Home', icon: 'home-outline', iconActive: 'home', href: '/(tabs)/home' },
   { id: 'search', label: 'Search', icon: 'search-outline', iconActive: 'search', href: '/(tabs)/search' },
   { id: 'saved', label: 'Saved', icon: 'heart-outline', iconActive: 'heart', href: '/(tabs)/saved' },
   { id: 'account', label: 'Account', icon: 'person-outline', iconActive: 'person', href: '/(tabs)/profile' },
@@ -39,7 +39,7 @@ function activeTab(pathname: string): TabId {
   if (seg === 'dashboard' || seg === 'admin' || seg === 'settings' || seg === 'messages' || seg === 'profile') {
     return 'account';
   }
-  return 'explore';
+  return 'home';
 }
 
 /** Persistent bottom nav shown on stack screens so the app's tabs are always reachable. */

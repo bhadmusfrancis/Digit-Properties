@@ -18,19 +18,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { getApiUrl } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { HeartButton } from '../../components/HeartButton';
-import { VideoGallery } from '../../components/listing/VideoGallery';
+import { VideoPlayerModal, hasInlineVideoPlayer, playVideoExternally } from '../../components/listing/VideoPlayerModal';
 import { OffersCard } from '../../components/listing/OffersCard';
 import { ReviewsCard } from '../../components/listing/ReviewsCard';
 import { SimilarListings } from '../../components/listing/SimilarListings';
 import { colors, radius } from '../../lib/theme';
-import { getListingCardImage, isVideoUrl, type ListingVideoRef } from '../../lib/listing-media';
+import {
+  getListingVideoThumbnail,
+  isVideoUrl,
+  type ListingVideoRef,
+} from '../../lib/listing-media';
+import { cleanListingDescription } from '../../lib/listing-description';
 import { useAppSafeArea } from '../../lib/safe-area';
 import {
   formatBedsBaths,
   formatLocation,
   formatPrice,
   listingTypeBadge,
-  stripHtml,
   toTelHref,
   toWhatsAppUrl,
 } from '../../lib/format';
@@ -49,6 +53,7 @@ export default function ListingDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [likeCount, setLikeCount] = useState(0);
   const [contact, setContact] = useState<{ agentName?: string; agentPhone?: string; agentEmail?: string } | null>(null);
   const [contactGate, setContactGate] = useState<'ok' | 'verify' | 'hidden'>('ok');
@@ -104,9 +109,23 @@ export default function ListingDetailScreen() {
   const rawImages = (listing?.images as Array<{ url?: string }>) || [];
   const videoList = Array.isArray(listing?.videos) ? (listing.videos as ListingVideoRef[]) : [];
   const stills = rawImages.map((img) => img?.url ?? '').filter((u) => u && !isVideoUrl(u));
-  // Video-only listings show the video poster in the hero, same as web cards.
-  const poster = stills.length ? null : getListingCardImage([], videoList);
-  const images = stills.length ? stills : poster ? [poster] : [];
+  // Videos play as slides in the hero gallery — including legacy video URLs saved in images[].
+  const seenVideo = new Set<string>();
+  const videoSlides = [...videoList, ...rawImages.map((i) => ({ url: i?.url }))]
+    .filter((v) => v?.url && isVideoUrl(v.url))
+    .filter((v) => {
+      const u = v.url!.trim();
+      if (seenVideo.has(u)) return false;
+      seenVideo.add(u);
+      return true;
+    })
+    .map((v) => ({ url: v.url!.trim(), poster: getListingVideoThumbnail(v) }));
+  type HeroSlide = { kind: 'image' | 'video' | 'placeholder'; uri?: string; videoUrl?: string };
+  const media: HeroSlide[] = [
+    ...stills.map((uri) => ({ kind: 'image' as const, uri })),
+    ...videoSlides.map((v) => ({ kind: 'video' as const, uri: v.poster ?? undefined, videoUrl: v.url })),
+  ];
+  if (media.length === 0) media.push({ kind: 'placeholder' });
   const contactPhone = contact?.agentPhone || '';
   const contactName = contact?.agentName || '';
   const createdBy =
@@ -120,7 +139,8 @@ export default function ListingDetailScreen() {
   const rentPeriod = listingType === 'rent' ? (listing?.rentPeriod as string) : undefined;
   const viewCount = (listing?.viewCount as number) ?? 0;
   const amenities = Array.isArray(listing?.amenities) ? (listing?.amenities as string[]) : [];
-  const description = stripHtml(listing?.description as string) || '—';
+  const description =
+    cleanListingDescription(listing?.description as string, listing?.originalDescription as string) || '—';
 
   const onGalleryScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
@@ -214,15 +234,37 @@ export default function ListingDetailScreen() {
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
           >
-            {(images.length ? images : ['']).map((uri, i) =>
-              uri ? (
-                <Image key={i} source={{ uri }} style={styles.hero} />
-              ) : (
+            {media.map((slide, i) => {
+              if (slide.kind === 'video') {
+                return (
+                  <Pressable
+                    key={i}
+                    style={[styles.hero, styles.videoSlide]}
+                    onPress={() => {
+                      if (hasInlineVideoPlayer()) setPlayingVideo(slide.videoUrl!);
+                      else playVideoExternally(slide.videoUrl!);
+                    }}
+                    accessibilityLabel="Play property video"
+                  >
+                    {slide.uri ? (
+                      <Image source={{ uri: slide.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                    ) : null}
+                    <View style={styles.videoScrim}>
+                      <Ionicons name="play-circle" size={64} color="#fff" />
+                      <Text style={styles.videoHint}>Tap to play video</Text>
+                    </View>
+                  </Pressable>
+                );
+              }
+              if (slide.kind === 'image') {
+                return <Image key={i} source={{ uri: slide.uri }} style={styles.hero} />;
+              }
+              return (
                 <View key={i} style={[styles.hero, styles.placeholder]}>
                   <Ionicons name="home-outline" size={48} color={colors.faint} />
                 </View>
-              )
-            )}
+              );
+            })}
           </ScrollView>
           <View style={[styles.overlayBar, { top: insetTop + 8 }]}>
             <Pressable style={styles.round} onPress={() => router.back()} accessibilityLabel="Back">
@@ -235,10 +277,10 @@ export default function ListingDetailScreen() {
               <HeartButton listingId={id} />
             </View>
           </View>
-          {images.length > 1 ? (
+          {media.length > 1 ? (
             <View style={styles.counter}>
               <Text style={styles.counterText}>
-                {imageIndex + 1} / {images.length}
+                {imageIndex + 1} / {media.length}
               </Text>
             </View>
           ) : null}
@@ -308,8 +350,6 @@ export default function ListingDetailScreen() {
             </View>
           </View>
         ) : null}
-
-        <VideoGallery videos={videoList} />
 
         <OffersCard
           listingId={id}
@@ -421,6 +461,8 @@ export default function ListingDetailScreen() {
           </View>
         </View>
       </View>
+
+      <VideoPlayerModal url={playingVideo} onClose={() => setPlayingVideo(null)} />
     </View>
   );
 }
@@ -433,6 +475,14 @@ const styles = StyleSheet.create({
   link: { color: colors.primary, fontWeight: '700', fontSize: 16 },
   hero: { width: SCREEN_WIDTH, height: IMG_HEIGHT, backgroundColor: '#0f172a' },
   placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2e8f0' },
+  videoSlide: { overflow: 'hidden' },
+  videoScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  videoHint: { color: '#e2e8f0', fontSize: 13, fontWeight: '600', marginTop: 8 },
   overlayBar: {
     position: 'absolute',
     left: 16,

@@ -33,7 +33,7 @@ const CITIES = [
   { label: 'Enugu', state: 'Enugu' },
 ];
 
-export default function ExploreScreen() {
+export default function HomeScreen() {
   const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
   const { user } = useAuth();

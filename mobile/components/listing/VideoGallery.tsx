@@ -1,36 +1,9 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Modal, Dimensions, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as WebBrowser from 'expo-web-browser';
 import { colors, radius } from '../../lib/theme';
 import { getListingVideoThumbnail, type ListingVideoRef } from '../../lib/listing-media';
-
-// expo-video is a native module: builds published before it was added won't
-// have the binding, so fall back to the in-app browser for those.
-let expoVideo: typeof import('expo-video') | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  expoVideo = require('expo-video');
-} catch {
-  expoVideo = null;
-}
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
-function VideoPlayer({ url, onClose }: { url: string; onClose: () => void }) {
-  const player = expoVideo!.useVideoPlayer(url, (p) => {
-    p.play();
-  });
-  const VideoView = expoVideo!.VideoView;
-  return (
-    <View style={styles.playerWrap}>
-      <VideoView player={player} style={styles.player} nativeControls contentFit="contain" />
-      <Pressable style={styles.closeBtn} onPress={onClose} accessibilityLabel="Close video">
-        <Ionicons name="close" size={24} color="#fff" />
-      </Pressable>
-    </View>
-  );
-}
+import { VideoPlayerModal, hasInlineVideoPlayer, playVideoExternally } from './VideoPlayerModal';
 
 type Props = { videos: ListingVideoRef[] };
 
@@ -42,11 +15,8 @@ export function VideoGallery({ videos }: Props) {
   if (items.length === 0) return null;
 
   const play = (url: string) => {
-    if (expoVideo) {
-      setActive(url);
-    } else {
-      WebBrowser.openBrowserAsync(url);
-    }
+    if (hasInlineVideoPlayer()) setActive(url);
+    else playVideoExternally(url);
   };
 
   return (
@@ -61,11 +31,7 @@ export function VideoGallery({ videos }: Props) {
           </View>
         </Pressable>
       ))}
-      {expoVideo ? (
-        <Modal visible={!!active} animationType="fade" onRequestClose={() => setActive(null)}>
-          {active ? <VideoPlayer url={active} onClose={() => setActive(null)} /> : null}
-        </Modal>
-      ) : null}
+      <VideoPlayerModal url={active} onClose={() => setActive(null)} />
     </View>
   );
 }
@@ -95,7 +61,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   thumbText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600', marginTop: 6 },
-  playerWrap: { flex: 1, backgroundColor: '#000', justifyContent: 'center' },
-  player: { width: SCREEN_WIDTH, height: SCREEN_WIDTH * (9 / 16) },
-  closeBtn: { position: 'absolute', top: 48, right: 20, padding: 8 },
 });

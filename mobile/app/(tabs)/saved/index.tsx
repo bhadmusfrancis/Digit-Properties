@@ -91,7 +91,7 @@ export default function SavedScreen() {
               icon="heart-outline"
               title="Nothing saved yet"
               message="When you tap the heart on a listing, it will show up here."
-              actionLabel="Explore homes"
+              actionLabel="Browse homes"
               onAction={() => router.push('/(tabs)/search')}
             />
           }
