@@ -23,6 +23,7 @@ import { OffersCard } from '../../components/listing/OffersCard';
 import { ReviewsCard } from '../../components/listing/ReviewsCard';
 import { SimilarListings } from '../../components/listing/SimilarListings';
 import { colors, radius } from '../../lib/theme';
+import { getListingCardImage, isVideoUrl, type ListingVideoRef } from '../../lib/listing-media';
 import { useAppSafeArea } from '../../lib/safe-area';
 import {
   formatBedsBaths,
@@ -101,7 +102,11 @@ export default function ListingDetailScreen() {
   const loc = (listing?.location as Record<string, string>) || {};
   const locationLine = formatLocation(loc);
   const rawImages = (listing?.images as Array<{ url?: string }>) || [];
-  const images = rawImages.map((img) => img?.url ?? '').filter(Boolean);
+  const videoList = Array.isArray(listing?.videos) ? (listing.videos as ListingVideoRef[]) : [];
+  const stills = rawImages.map((img) => img?.url ?? '').filter((u) => u && !isVideoUrl(u));
+  // Video-only listings show the video poster in the hero, same as web cards.
+  const poster = stills.length ? null : getListingCardImage([], videoList);
+  const images = stills.length ? stills : poster ? [poster] : [];
   const contactPhone = contact?.agentPhone || '';
   const contactName = contact?.agentName || '';
   const createdBy =
@@ -304,7 +309,7 @@ export default function ListingDetailScreen() {
           </View>
         ) : null}
 
-        <VideoGallery videos={Array.isArray(listing.videos) ? (listing.videos as { url?: string }[]) : []} />
+        <VideoGallery videos={videoList} />
 
         <OffersCard
           listingId={id}

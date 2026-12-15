@@ -1,9 +1,11 @@
 import 'react-native-gesture-handler';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { AuthProvider } from '../contexts/AuthContext';
 import { SavedProvider } from '../contexts/SavedContext';
+import { BottomNav } from '../components/BottomNav';
 import { colors } from '../lib/theme';
 import { useApplyOtaUpdate } from '../lib/apply-ota-update';
 
@@ -14,6 +16,7 @@ export default function RootLayout() {
       <AuthProvider>
         <SavedProvider>
           <StatusBar style="dark" translucent />
+          <View style={{ flex: 1 }}>
           <Stack
             screenOptions={{
               headerShown: false,
@@ -68,6 +71,8 @@ export default function RootLayout() {
             <Stack.Screen name="trends/[slug]" />
             <Stack.Screen name="settings/delete-account" />
           </Stack>
+          <BottomNav />
+          </View>
         </SavedProvider>
       </AuthProvider>
     </SafeAreaProvider>

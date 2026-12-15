@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { HeartButton } from './HeartButton';
 import { colors, radius, shadow } from '../lib/theme';
 import { formatBedsBaths, formatLocation, formatPrice, listingTypeBadge } from '../lib/format';
+import { getListingCardImage, listingHasVideoMedia } from '../lib/listing-media';
 import type { ListingCardItem } from '../lib/types';
 
 type Props = {
@@ -13,7 +14,8 @@ type Props = {
 
 export function ListingCard({ item, compact }: Props) {
   const router = useRouter();
-  const image = item.images?.[0]?.url;
+  const image = getListingCardImage(item.images, item.videos);
+  const hasVideo = listingHasVideoMedia(item.images, item.videos);
   const loc = formatLocation(item.location);
   const specs = formatBedsBaths(item);
 
@@ -32,6 +34,12 @@ export function ListingCard({ item, compact }: Props) {
             <Ionicons name="home-outline" size={36} color={colors.faint} />
           </View>
         )}
+        {hasVideo ? (
+          <View style={styles.videoBadge}>
+            <Ionicons name="play" size={11} color="#fff" />
+            <Text style={styles.videoBadgeText}>Video</Text>
+          </View>
+        ) : null}
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{listingTypeBadge(item.listingType)}</Text>
         </View>
@@ -75,6 +83,19 @@ const styles = StyleSheet.create({
   cardCompact: { width: 260, marginBottom: 0, marginRight: 14 },
   imageWrap: { width: '100%', height: 200, backgroundColor: colors.line },
   imageWrapCompact: { height: 150 },
+  videoBadge: {
+    position: 'absolute',
+    left: 10,
+    bottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  videoBadgeText: { color: '#fff', fontSize: 11, fontWeight: '600' },
   image: { width: '100%', height: '100%' },
   placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2e8f0' },
   badge: {

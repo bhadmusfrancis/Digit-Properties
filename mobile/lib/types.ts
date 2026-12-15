@@ -1,5 +1,7 @@
 export type ListingImage = { url: string; public_id?: string };
 
+export type ListingVideo = { url: string; public_id?: string; thumbnail?: string };
+
 export type ListingLocation = {
   suburb?: string;
   city?: string;
@@ -22,4 +24,5 @@ export type ListingCardItem = {
   status?: string;
   location?: ListingLocation;
   images?: ListingImage[];
+  videos?: ListingVideo[];
 };

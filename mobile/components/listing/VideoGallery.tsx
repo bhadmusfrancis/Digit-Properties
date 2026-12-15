@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Modal, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Modal, Dimensions, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { colors, radius } from '../../lib/theme';
+import { getListingVideoThumbnail, type ListingVideoRef } from '../../lib/listing-media';
 
 // expo-video is a native module: builds published before it was added won't
 // have the binding, so fall back to the in-app browser for those.
@@ -31,12 +32,14 @@ function VideoPlayer({ url, onClose }: { url: string; onClose: () => void }) {
   );
 }
 
-type Props = { videos: { url?: string; thumbnail?: string }[] };
+type Props = { videos: ListingVideoRef[] };
 
 export function VideoGallery({ videos }: Props) {
   const [active, setActive] = useState<string | null>(null);
-  const urls = videos.map((v) => v?.url ?? '').filter(Boolean);
-  if (urls.length === 0) return null;
+  const items = videos
+    .map((v) => ({ url: v?.url ?? '', poster: getListingVideoThumbnail(v) }))
+    .filter((v) => v.url);
+  if (items.length === 0) return null;
 
   const play = (url: string) => {
     if (expoVideo) {
@@ -48,11 +51,14 @@ export function VideoGallery({ videos }: Props) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.section}>Video{urls.length > 1 ? 's' : ''}</Text>
-      {urls.map((url) => (
+      <Text style={styles.section}>Video{items.length > 1 ? 's' : ''}</Text>
+      {items.map(({ url, poster }) => (
         <Pressable key={url} style={styles.thumb} onPress={() => play(url)}>
-          <Ionicons name="play-circle" size={44} color="#fff" />
-          <Text style={styles.thumbText}>Play video</Text>
+          {poster ? <Image source={{ uri: poster }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          <View style={styles.thumbScrim}>
+            <Ionicons name="play-circle" size={44} color="#fff" />
+            <Text style={styles.thumbText}>Play video</Text>
+          </View>
         </Pressable>
       ))}
       {expoVideo ? (
@@ -76,12 +82,17 @@ const styles = StyleSheet.create({
   },
   section: { fontSize: 16, fontWeight: '700', color: colors.ink, marginBottom: 10 },
   thumb: {
-    height: 120,
+    height: 160,
     borderRadius: radius.md,
     backgroundColor: '#0f172a',
+    marginBottom: 8,
+    overflow: 'hidden',
+  },
+  thumbScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
   },
   thumbText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600', marginTop: 6 },
   playerWrap: { flex: 1, backgroundColor: '#000', justifyContent: 'center' },

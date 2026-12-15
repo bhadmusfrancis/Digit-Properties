@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { getListingCardImage } from '../../lib/listing-media';
 
 type Listing = {
   _id: string;
@@ -275,8 +276,8 @@ export default function MyListingsScreen() {
           }
           renderItem={({ item }) => (
             <View style={styles.card}>
-              {item.images?.[0]?.url ? (
-                <Image source={{ uri: item.images[0].url }} style={styles.cardImage} />
+              {getListingCardImage(item.images, item.videos) ? (
+                <Image source={{ uri: getListingCardImage(item.images, item.videos)! }} style={styles.cardImage} />
               ) : <View style={[styles.cardImage, styles.placeholder]} />}
               <View style={styles.cardBody}>
                 <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>

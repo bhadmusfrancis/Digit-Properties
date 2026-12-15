@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { getListingCardImage } from '../../lib/listing-media';
 
 type Listing = {
   _id: string;
@@ -364,8 +365,8 @@ export default function AdminListingsScreen() {
             return (
             <View style={styles.card}>
               <Pressable style={styles.cardPress} onPress={() => router.push({ pathname: '/listings/[id]', params: { id: item._id } })}>
-                {item.images?.[0]?.url ? (
-                  <Image source={{ uri: item.images[0].url }} style={styles.thumb} />
+                {getListingCardImage(item.images, item.videos) ? (
+                  <Image source={{ uri: getListingCardImage(item.images, item.videos)! }} style={styles.thumb} />
                 ) : <View style={[styles.thumb, styles.placeholder]} />}
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
