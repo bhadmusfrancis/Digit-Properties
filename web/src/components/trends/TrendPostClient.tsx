@@ -117,6 +117,7 @@ export function TrendPostClient({ initialPost, shareUrl, shareTitle, shareText }
                     src={post.imageUrl}
                     alt=""
                     fill
+                    fallbackLabel={post.category}
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 768px"
                     priority
@@ -231,12 +232,13 @@ export function TrendPostClient({ initialPost, shareUrl, shareTitle, shareText }
                                 src={p.imageUrl}
                                 alt=""
                                 fill
+                                fallbackLabel={p.category}
                                 className="object-cover transition group-hover:scale-105"
                                 sizes="80px"
                               />
                             </div>
                           ) : (
-                            <div className="flex h-14 w-20 flex-shrink-0 items-center justify-center rounded-md bg-primary-50 text-xl">
+                            <div className="flex h-14 w-20 flex-shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-teal-700 to-teal-900 text-xl text-white/60">
                               📰
                             </div>
                           )}

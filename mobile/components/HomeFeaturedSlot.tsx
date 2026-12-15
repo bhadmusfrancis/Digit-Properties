@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Image, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Dimensions } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../lib/api';
+import { AppImage } from './AppImage';
 import { colors, radius, shadow } from '../lib/theme';
 import { formatLocation, formatPrice, listingTypeBadge, formatBedsBaths } from '../lib/format';
 import { formatPropertyTypeLabel } from '../lib/constants';
@@ -62,13 +63,11 @@ export function HomeFeaturedSlot({ placement = 'home_featured' }: { placement?: 
           accessibilityLabel={l.title}
         >
           <View style={styles.heroWrap}>
-            {image ? (
-              <Image source={{ uri: image }} style={styles.hero} />
-            ) : (
-              <View style={[styles.hero, styles.heroPlaceholder]}>
-                <Ionicons name="home-outline" size={40} color={colors.faint} />
-              </View>
-            )}
+            <AppImage
+              uri={image}
+              style={styles.hero}
+              fallbackLabel={formatPropertyTypeLabel(l.propertyType ?? '') || 'Sponsored property'}
+            />
             <SponsoredOverlay />
             <View style={styles.typeBadge}>
               <Text style={styles.typeBadgeText}>{typeBadge}</Text>
@@ -112,7 +111,7 @@ export function HomeFeaturedSlot({ placement = 'home_featured' }: { placement?: 
         <Pressable style={[styles.card, shadow.card]} onPress={open} accessibilityRole="button" accessibilityLabel="Sponsored">
           <View style={styles.adWrap}>
             {slot.ad.media.type === 'image' ? (
-              <Image source={{ uri: slot.ad.media.url }} style={styles.adImage} resizeMode="cover" />
+              <AppImage uri={slot.ad.media.url} style={styles.adImage} resizeMode="cover" fallbackLabel="Sponsored" />
             ) : (
               <View style={[styles.adImage, styles.adVideo]}>
                 <Ionicons name="play-circle" size={44} color="#fff" />
@@ -135,7 +134,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden' },
   heroWrap: { width: '100%', height: Math.round(CARD_WIDTH * 0.62), backgroundColor: colors.line },
   hero: { width: '100%', height: '100%' },
-  heroPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2e8f0' },
   sponsored: {
     position: 'absolute',
     left: 10,

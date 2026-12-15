@@ -79,6 +79,8 @@ export async function generateDailyTrends(opts: GenerateTrendsOptions = {}): Pro
     .lean();
   const recentTitles = recentPosts.map((p) => String(p.title || '')).filter(Boolean);
   const recentExcerpts = recentPosts.map((p) => String(p.excerpt || '')).filter(Boolean);
+  // Media claimed during this batch — two posts never share the same image.
+  const reservedImageUrls = new Set<string>();
 
   for (const category of categories) {
     const sources = pickSourcesForCategory(category, 4);
@@ -99,7 +101,10 @@ export async function generateDailyTrends(opts: GenerateTrendsOptions = {}): Pro
       excerpt: article.excerpt,
       category,
       snippets,
+      reservedImageUrls,
     });
+    if (image.imageUrl) reservedImageUrls.add(image.imageUrl);
+    if (image.originalUrl) reservedImageUrls.add(image.originalUrl);
 
     const baseSlug = slugify(article.title) || slugify(`${category}-${batchDate.toISOString().slice(0, 10)}`);
     const slug = await uniqueSlug(baseSlug, async (candidate) => !(await Trend.findOne({ slug: candidate }).select('_id').lean()));
@@ -112,6 +117,7 @@ export async function generateDailyTrends(opts: GenerateTrendsOptions = {}): Pro
         content: article.content,
         category,
         imageUrl: image.imageUrl,
+        imageOriginalUrl: image.originalUrl,
         imageCredit: image.imageCredit,
         imageSourceName: image.imageSourceName,
         imageSourceUrl: image.imageSourceUrl,

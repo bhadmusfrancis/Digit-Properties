@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { formatPrice } from '@/lib/utils';
 import { formatListingLocationDisplay } from '@/lib/listing-location';
 import { getListingDisplayImage, listingHasVideoMedia } from '@/lib/listing-default-image';
-import { listingImageProps } from '@/lib/next-image';
+import { listingImageErrorFallback, listingImageProps } from '@/lib/next-image';
 import { AD_PLACEMENTS, formatListingTypeLabel, formatPropertyTypesLine } from '@/lib/constants';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { getListingPublicPath } from '@/lib/listing-path';
@@ -173,6 +173,7 @@ export function FeaturedSlot({
               fill
               className="object-cover transition duration-300 group-hover:scale-105"
               sizes="(max-width: 1024px) 100vw, 300px"
+              onError={listingImageErrorFallback(listing.propertyType)}
             />
             {listingHasVideoMedia(listing.images, listing.videos) && (
               <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-1 text-[11px] font-medium text-white">
@@ -225,6 +226,7 @@ export function FeaturedSlot({
                 fill
                 className="object-cover transition duration-300 group-hover:scale-105"
                 sizes="(max-width: 768px) 100vw, 520px"
+                onError={listingImageErrorFallback(listing.propertyType)}
               />
             </div>
             {listingHasVideoMedia(listing.images, listing.videos) && (

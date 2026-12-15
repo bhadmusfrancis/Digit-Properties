@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAppSafeArea } from '../../../lib/safe-area';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import { FilterPills } from '../../../components/FilterPills';
 import { ListingCard } from '../../../components/ListingCard';
 import { ListingCardSkeleton } from '../../../components/ListingCardSkeleton';
 import { EmptyState } from '../../../components/EmptyState';
+import { AppImage } from '../../../components/AppImage';
 import { HomeFeaturedSlot } from '../../../components/HomeFeaturedSlot';
 import type { ListingCardItem } from '../../../lib/types';
 
@@ -177,11 +178,7 @@ export default function HomeScreen() {
                 style={[styles.trendCard, shadow.card]}
                 onPress={() => router.push({ pathname: '/trends/[slug]', params: { slug: p.slug } })}
               >
-                {p.imageUrl ? (
-                  <Image source={{ uri: p.imageUrl }} style={styles.trendImage} />
-                ) : (
-                  <View style={[styles.trendImage, { backgroundColor: colors.line }]} />
-                )}
+                <AppImage uri={p.imageUrl} style={styles.trendImage} fallbackLabel={p.category} />
                 <View style={{ padding: 12 }}>
                   <Text style={styles.trendCat}>{p.category}</Text>
                   <Text style={styles.trendTitle} numberOfLines={2}>

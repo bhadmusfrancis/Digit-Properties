@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../lib/theme';
 import { getListingVideoThumbnail, type ListingVideoRef } from '../../lib/listing-media';
+import { AppImage } from '../AppImage';
 import { VideoPlayerModal, hasInlineVideoPlayer, playVideoExternally } from './VideoPlayerModal';
 
 type Props = { videos: ListingVideoRef[] };
@@ -24,7 +25,7 @@ export function VideoGallery({ videos }: Props) {
       <Text style={styles.section}>Video{items.length > 1 ? 's' : ''}</Text>
       {items.map(({ url, poster }) => (
         <Pressable key={url} style={styles.thumb} onPress={() => play(url)}>
-          {poster ? <Image source={{ uri: poster }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {poster ? <AppImage uri={poster} style={StyleSheet.absoluteFill} resizeMode="cover" fallbackLabel="Property video" /> : null}
           <View style={styles.thumbScrim}>
             <Ionicons name="play-circle" size={44} color="#fff" />
             <Text style={styles.thumbText}>Play video</Text>

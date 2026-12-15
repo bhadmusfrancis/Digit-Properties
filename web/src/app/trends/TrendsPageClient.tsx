@@ -102,12 +102,14 @@ function TrendsContent({ initialPosts = [], initialPagination }: TrendsContentPr
                       src={p.imageUrl}
                       alt={p.title}
                       fill
+                      fallbackLabel={p.category}
                       className="object-cover transition duration-300 group-hover:scale-105"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-100 to-primary-50">
-                      <span className="text-5xl text-primary-300">📰</span>
+                    <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-teal-700 to-teal-900 px-4">
+                      <span className="text-center text-lg font-bold text-white">{p.category}</span>
+                      <span className="absolute bottom-2 text-[11px] tracking-wide text-white/80">Digit Properties</span>
                     </div>
                   )}
                   <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm">

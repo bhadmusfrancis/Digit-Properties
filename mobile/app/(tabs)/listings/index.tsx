@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Image, ActivityIndicator, Alert, Switch } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, Switch } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
 import { getListingCardImage } from '../../../lib/listing-media';
+import { AppImage } from '../../../components/AppImage';
+import { formatPropertyTypeLabel } from '../../../lib/constants';
 
 type Listing = {
   _id: string;
@@ -13,6 +15,7 @@ type Listing = {
   price: number;
   status: string;
   listingType: string;
+  propertyType?: string;
   rentPeriod?: string;
   isBoosted?: boolean;
   soldAt?: string | null;
@@ -139,9 +142,11 @@ export default function MyListingsTabScreen() {
             const busy = togglingId === item._id;
             return (
               <View style={styles.card}>
-                {getListingCardImage(item.images, item.videos) ? (
-                  <Image source={{ uri: getListingCardImage(item.images, item.videos)! }} style={styles.cardImage} />
-                ) : <View style={[styles.cardImage, styles.placeholder]} />}
+                <AppImage
+                  uri={getListingCardImage(item.images, item.videos)}
+                  style={styles.cardImage}
+                  fallbackLabel={formatPropertyTypeLabel(String(item.propertyType || '')) || 'Property'}
+                />
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
                   <Text style={styles.cardPrice}>{formatPrice(item.price, isRent ? item.rentPeriod : undefined)}</Text>

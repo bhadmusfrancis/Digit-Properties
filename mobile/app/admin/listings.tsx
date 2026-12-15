@@ -1,11 +1,13 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Image, ActivityIndicator, Alert, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, ScrollView, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { getListingCardImage } from '../../lib/listing-media';
+import { AppImage } from '../../components/AppImage';
+import { formatPropertyTypeLabel } from '../../lib/constants';
 
 type Listing = {
   _id: string;
@@ -13,6 +15,7 @@ type Listing = {
   price: number;
   status: string;
   listingType: string;
+  propertyType?: string;
   rentPeriod?: string;
   formattedPrice?: string;
   createdBy?: { name?: string; email?: string };
@@ -365,9 +368,11 @@ export default function AdminListingsScreen() {
             return (
             <View style={styles.card}>
               <Pressable style={styles.cardPress} onPress={() => router.push({ pathname: '/listings/[id]', params: { id: item._id } })}>
-                {getListingCardImage(item.images, item.videos) ? (
-                  <Image source={{ uri: getListingCardImage(item.images, item.videos)! }} style={styles.thumb} />
-                ) : <View style={[styles.thumb, styles.placeholder]} />}
+                <AppImage
+                  uri={getListingCardImage(item.images, item.videos)}
+                  style={styles.thumb}
+                  fallbackLabel={formatPropertyTypeLabel(String(item.propertyType || '')) || 'Property'}
+                />
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
                   <Text style={styles.price}>{item.formattedPrice || formatPrice(item.price, item.listingType === 'rent' ? item.rentPeriod : undefined)}</Text>

@@ -1,9 +1,11 @@
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { HeartButton } from './HeartButton';
+import { AppImage } from './AppImage';
 import { colors, radius, shadow } from '../lib/theme';
 import { formatBedsBaths, formatLocation, formatPrice, listingTypeBadge } from '../lib/format';
+import { formatPropertyTypeLabel } from '../lib/constants';
 import { getListingCardImage, listingHasVideoMedia } from '../lib/listing-media';
 import type { ListingCardItem } from '../lib/types';
 
@@ -27,13 +29,11 @@ export function ListingCard({ item, compact }: Props) {
       accessibilityLabel={item.title}
     >
       <View style={[styles.imageWrap, compact && styles.imageWrapCompact]}>
-        {image ? (
-          <Image source={{ uri: image }} style={styles.image} />
-        ) : (
-          <View style={[styles.image, styles.placeholder]}>
-            <Ionicons name="home-outline" size={36} color={colors.faint} />
-          </View>
-        )}
+        <AppImage
+          uri={image}
+          style={styles.image}
+          fallbackLabel={formatPropertyTypeLabel(item.propertyType ?? '') || 'Property'}
+        />
         {hasVideo ? (
           <View style={styles.videoBadge}>
             <Ionicons name="play" size={11} color="#fff" />
@@ -97,7 +97,6 @@ const styles = StyleSheet.create({
   },
   videoBadgeText: { color: '#fff', fontSize: 11, fontWeight: '600' },
   image: { width: '100%', height: '100%' },
-  placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2e8f0' },
   badge: {
     position: 'absolute',
     left: 12,

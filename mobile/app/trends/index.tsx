@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { getApiUrl } from '../../lib/api';
+import { AppImage } from '../../components/AppImage';
 
 type TrendPost = {
   _id: string;
@@ -51,7 +52,7 @@ export default function TrendsScreen() {
         <View style={styles.list}>
           {posts.map((p) => (
             <Pressable key={p._id} style={styles.card} onPress={() => router.push({ pathname: '/trends/[slug]', params: { slug: p.slug } })}>
-              {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={styles.cardImage} /> : <View style={[styles.cardImage, styles.placeholder]} />}
+              <AppImage uri={p.imageUrl} style={styles.cardImage} fallbackLabel={p.category} />
               <View style={styles.cardContent}>
                 <Text style={styles.category}>{p.category}</Text>
                 <Text style={styles.cardTitle} numberOfLines={2}>{p.title}</Text>
@@ -86,7 +87,6 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 20, gap: 16 },
   card: { backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3, elevation: 2 },
   cardImage: { width: '100%', aspectRatio: 16 / 9 },
-  placeholder: { backgroundColor: '#e2e8f0' },
   cardContent: { padding: 14 },
   category: { fontSize: 12, fontWeight: '600', color: '#0d9488' },
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#0f172a', marginTop: 4 },

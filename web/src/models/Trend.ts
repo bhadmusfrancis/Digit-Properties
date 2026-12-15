@@ -17,6 +17,11 @@ export interface ITrend {
   content: string;
   category: (typeof TREND_CATEGORIES)[number];
   imageUrl?: string;
+  /**
+   * Pre-rehost media URL the hero came from (source/OG/stock link). Deduped across
+   * posts: the same media must never illustrate two different trend posts.
+   */
+  imageOriginalUrl?: string;
   /** Display credit for the hero image. */
   imageCredit?: string;
   imageSourceName?: string;
@@ -47,6 +52,7 @@ const TrendSchema = new Schema<ITrend>(
     content: { type: String, required: true, default: '' },
     category: { type: String, required: true, enum: TREND_CATEGORIES },
     imageUrl: String,
+    imageOriginalUrl: String,
     imageCredit: String,
     imageSourceName: String,
     imageSourceUrl: String,

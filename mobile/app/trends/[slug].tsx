@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, ActivityIndicator, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getApiUrl } from '../../lib/api';
+import { AppImage } from '../../components/AppImage';
 import { TrendHtmlBody } from '../../components/TrendHtmlBody';
 import { ScreenHeader } from '../../components/ScreenHeader';
 
@@ -70,7 +71,7 @@ export default function TrendPostScreen() {
       )}
       {post.imageUrl ? (
         <View>
-          <Image source={{ uri: post.imageUrl }} style={styles.image} resizeMode="cover" />
+          <AppImage uri={post.imageUrl} style={styles.image} resizeMode="cover" fallbackLabel={post.category} />
           {(post.imageCredit || post.imageSourceName) ? (
             <Text style={styles.imageCredit}>
               {post.imageCredit || `Image via ${post.imageSourceName}`}

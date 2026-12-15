@@ -1,4 +1,5 @@
-import { isDefaultListingImageUrl } from '@/lib/listing-default-image';
+import { getDefaultListingImageUrl, isDefaultListingImageUrl } from '@/lib/listing-default-image';
+import type React from 'react';
 
 const CLOUDINARY_HOST = 'res.cloudinary.com';
 const CF_IMAGES_HOST = 'imagedelivery.net';
@@ -107,5 +108,18 @@ export function listingImageProps(src: string, deliveryWidth: number) {
   return {
     src: bypass ? withDeliveryWidth(src, deliveryWidth) : src,
     unoptimized: bypass,
+  };
+}
+
+/**
+ * onError handler for listing images: when the remote asset (Cloudinary/R2/CF)
+ * fails to load, swap in the property type's default text-picture SVG instead
+ * of leaving a broken image.
+ */
+export function listingImageErrorFallback(propertyType: string) {
+  return (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const el = e.currentTarget;
+    const fallback = getDefaultListingImageUrl(propertyType);
+    if (!el.src.endsWith(fallback)) el.src = fallback;
   };
 }

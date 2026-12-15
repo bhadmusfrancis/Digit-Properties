@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   ScrollView,
   ActivityIndicator,
   Pressable,
@@ -18,6 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { getApiUrl } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { HeartButton } from '../../components/HeartButton';
+import { AppImage } from '../../components/AppImage';
+import { TextPicture } from '../../components/TextPicture';
 import { VideoPlayerModal, hasInlineVideoPlayer, playVideoExternally } from '../../components/listing/VideoPlayerModal';
 import { OffersCard } from '../../components/listing/OffersCard';
 import { ReviewsCard } from '../../components/listing/ReviewsCard';
@@ -247,7 +248,7 @@ export default function ListingDetailScreen() {
                     accessibilityLabel="Play property video"
                   >
                     {slide.uri ? (
-                      <Image source={{ uri: slide.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                      <AppImage uri={slide.uri} style={StyleSheet.absoluteFill} resizeMode="cover" fallbackLabel="Property video" />
                     ) : null}
                     <View style={styles.videoScrim}>
                       <Ionicons name="play-circle" size={64} color="#fff" />
@@ -257,11 +258,21 @@ export default function ListingDetailScreen() {
                 );
               }
               if (slide.kind === 'image') {
-                return <Image key={i} source={{ uri: slide.uri }} style={styles.hero} />;
+                return (
+                  <AppImage
+                    key={i}
+                    uri={slide.uri}
+                    style={styles.hero}
+                    fallbackLabel={formatPropertyTypeLabel((listing?.propertyType as string) || '') || 'Property'}
+                  />
+                );
               }
               return (
-                <View key={i} style={[styles.hero, styles.placeholder]}>
-                  <Ionicons name="home-outline" size={48} color={colors.faint} />
+                <View key={i} style={styles.hero}>
+                  <TextPicture
+                    label={formatPropertyTypeLabel((listing?.propertyType as string) || '') || 'Property'}
+                    style={StyleSheet.absoluteFill}
+                  />
                 </View>
               );
             })}
@@ -474,7 +485,6 @@ const styles = StyleSheet.create({
   backTextBtn: { marginTop: 16 },
   link: { color: colors.primary, fontWeight: '700', fontSize: 16 },
   hero: { width: SCREEN_WIDTH, height: IMG_HEIGHT, backgroundColor: '#0f172a' },
-  placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2e8f0' },
   videoSlide: { overflow: 'hidden' },
   videoScrim: {
     ...StyleSheet.absoluteFillObject,

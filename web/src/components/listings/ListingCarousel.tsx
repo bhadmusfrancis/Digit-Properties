@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { formatPrice } from '@/lib/utils';
 import { getListingDisplayImage, listingHasVideoMedia } from '@/lib/listing-default-image';
-import { listingImageProps } from '@/lib/next-image';
+import { listingImageErrorFallback, listingImageProps } from '@/lib/next-image';
 import { formatListingTypeLabel, formatPropertyTypesLine } from '@/lib/constants';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { getListingPublicPath } from '@/lib/listing-path';
@@ -83,6 +83,7 @@ export function ListingCarousel({ listings, autoScrollIntervalMs = 0 }: ListingC
               fill
               className="object-cover transition group-hover:scale-105"
               sizes="280px"
+              onError={listingImageErrorFallback(listing.propertyType)}
             />
             {listingHasVideoMedia(listing.images, listing.videos) && (
               <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-1 text-xs font-medium text-white">

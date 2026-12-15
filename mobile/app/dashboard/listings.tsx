@@ -1,11 +1,13 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Image, ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { getApiUrl } from '../../lib/api';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { getListingCardImage } from '../../lib/listing-media';
+import { AppImage } from '../../components/AppImage';
+import { formatPropertyTypeLabel } from '../../lib/constants';
 
 type Listing = {
   _id: string;
@@ -13,6 +15,7 @@ type Listing = {
   price: number;
   status: string;
   listingType: string;
+  propertyType?: string;
   rentPeriod?: string;
   isBoosted?: boolean;
   boostPackage?: string;
@@ -276,9 +279,11 @@ export default function MyListingsScreen() {
           }
           renderItem={({ item }) => (
             <View style={styles.card}>
-              {getListingCardImage(item.images, item.videos) ? (
-                <Image source={{ uri: getListingCardImage(item.images, item.videos)! }} style={styles.cardImage} />
-              ) : <View style={[styles.cardImage, styles.placeholder]} />}
+              <AppImage
+                uri={getListingCardImage(item.images, item.videos)}
+                style={styles.cardImage}
+                fallbackLabel={formatPropertyTypeLabel(String(item.propertyType || '')) || 'Property'}
+              />
               <View style={styles.cardBody}>
                 <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
                 <Text style={styles.cardPrice}>{formatPrice(item.price, item.listingType === 'rent' ? item.rentPeriod : undefined)}</Text>
