@@ -60,6 +60,8 @@ export default function ListingDetailScreen() {
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
   const [showTop, setShowTop] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [similarY, setSimilarY] = useState(0);
   const [likeCount, setLikeCount] = useState(0);
   const [contact, setContact] = useState<{ agentName?: string; agentPhone?: string; agentEmail?: string } | null>(null);
   const [contactGate, setContactGate] = useState<'ok' | 'verify' | 'hidden'>('ok');
@@ -234,6 +236,10 @@ export default function ListingDetailScreen() {
   });
 
   const navH = bottomNavHeight(insetBottom);
+  // Hide the contact CTA once the similar-properties section scrolls into
+  // view — it's the last thing the user needs before browsing on.
+  const viewportH = Dimensions.get('window').height - navH;
+  const hideCta = similarY > 0 && scrollY + viewportH * 0.9 > similarY;
   const locCoordinates = (loc as { coordinates?: { lat?: number; lng?: number } }).coordinates ?? null;
   // loc.address is free text — WhatsApp imports often embed the whole original
   // message there, which would render as a second "description". Show the
@@ -250,7 +256,11 @@ export default function ListingDetailScreen() {
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: navH + 170 }}
-        onScroll={(e) => setShowTop(e.nativeEvent.contentOffset.y > 700)}
+        onScroll={(e) => {
+          const y = e.nativeEvent.contentOffset.y;
+          setShowTop(y > 700);
+          setScrollY(y);
+        }}
         scrollEventThrottle={120}
       >
         <View>
@@ -456,7 +466,9 @@ export default function ListingDetailScreen() {
           onNeedAuth={() => router.push('/auth/signin')}
         />
 
-        <SimilarListings listingId={id} />
+        <View onLayout={(e) => setSimilarY(e.nativeEvent.layout.y)}>
+          <SimilarListings listingId={id} />
+        </View>
 
         <Pressable
           style={styles.listCta}
@@ -492,6 +504,7 @@ export default function ListingDetailScreen() {
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
 
+      {!hideCta ? (
       <View style={[styles.cta, { bottom: navH, paddingTop: 8, paddingBottom: 0 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
@@ -556,6 +569,7 @@ export default function ListingDetailScreen() {
           </View>
         </View>
       </View>
+      ) : null}
 
       <VideoPlayerModal url={playingVideo} onClose={() => setPlayingVideo(null)} />
     </View>

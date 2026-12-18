@@ -13,14 +13,30 @@ const MAP_HEIGHT = 180;
 
 // tile.openstreetmap.org returns 403 for React Native's default image UA, so
 // CARTO's app-friendly basemap is primary; OSM with a proper UA is the fallback.
+const APP_HEADERS = {
+  'User-Agent': 'DigitProperties/1.0 (+https://www.digitproperties.com)',
+  Referer: 'https://www.digitproperties.com/',
+};
+
 const TILE_PROVIDERS: { url: (z: number, x: number, y: number) => string; headers?: Record<string, string>; credit: string }[] = [
   {
     url: (z, x, y) => `https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
+    headers: APP_HEADERS,
     credit: '© OpenStreetMap © CARTO',
   },
   {
+    url: (z, x, y) => `https://maps.wikimedia.org/osm-intl/${z}/${x}/${y}.png`,
+    headers: APP_HEADERS,
+    credit: '© OpenStreetMap',
+  },
+  {
+    url: (z, x, y) => `https://a.tile.openstreetmap.fr/osmfr/${z}/${x}/${y}.png`,
+    headers: APP_HEADERS,
+    credit: '© OpenStreetMap',
+  },
+  {
     url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
-    headers: { 'User-Agent': 'DigitProperties/1.0 (+https://www.digitproperties.com)' },
+    headers: APP_HEADERS,
     credit: '© OpenStreetMap',
   },
 ];
@@ -52,6 +68,7 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
   const [geoFailed, setGeoFailed] = useState(false);
   const [mapWidth, setMapWidth] = useState(0);
   const [providerIdx, setProviderIdx] = useState(0);
+  const [tileFailed, setTileFailed] = useState(false);
 
   const coords = propCoords ?? geoCoords;
   const query = geocodeQuery || addressLabel;
@@ -118,7 +135,7 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
         </View>
       ) : null}
 
-      {tileUrl ? (
+      {tileUrl && !tileFailed ? (
         <Pressable onPress={() => Linking.openURL(viewUrl).catch(() => {})} accessibilityLabel="View location on map">
           <View style={styles.mapClip} onLayout={(e) => setMapWidth(e.nativeEvent.layout.width)}>
             <View style={[styles.mapInner, { top: tileTop, width: mapWidth || '100%', height: mapWidth || '100%' }]}>
@@ -127,7 +144,10 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
                 source={{ uri: tileUrl, headers: TILE_PROVIDERS[providerIdx]?.headers }}
                 style={styles.tile}
                 resizeMode="cover"
-                onError={() => setProviderIdx((i) => (i + 1 < TILE_PROVIDERS.length ? i + 1 : i))}
+                onError={() => {
+                  if (providerIdx + 1 < TILE_PROVIDERS.length) setProviderIdx(providerIdx + 1);
+                  else setTileFailed(true);
+                }}
               />
               <View style={[styles.markerWrap, { left: markerLeft, top: markerTop }]}>
                 <Ionicons name="location" size={30} color="#dc2626" />

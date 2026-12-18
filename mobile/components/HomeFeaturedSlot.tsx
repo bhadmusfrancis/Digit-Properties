@@ -32,16 +32,17 @@ function SponsoredOverlay() {
   );
 }
 
-export function HomeFeaturedSlot({ placement = 'home_featured' }: { placement?: string }) {
+export function HomeFeaturedSlot({ placement = 'home_featured', nonce = 0 }: { placement?: string; nonce?: number }) {
   const router = useRouter();
   const [slot, setSlot] = useState<SlotResponse | null>(null);
 
   useEffect(() => {
-    apiFetch('ads/slot', { params: { placement, _t: String(Date.now()) } })
+    setSlot(null);
+    apiFetch('ads/slot', { params: { placement, _t: String(Date.now()), nonce: String(nonce) } })
       .then((r) => r.json())
       .then((d) => setSlot(d))
       .catch(() => setSlot(null));
-  }, [placement]);
+  }, [placement, nonce]);
 
   if (!slot?.type) return null;
 

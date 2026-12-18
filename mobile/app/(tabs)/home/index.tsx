@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Location from 'expo-location';
 import { useAppSafeArea } from '../../../lib/safe-area';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -34,6 +35,10 @@ const CITIES = [
   { label: 'Enugu', state: 'Enugu' },
 ];
 
+type NearLocation = { suburb?: string; city?: string; state?: string };
+
+const PAGE_LIMIT = 12;
+
 export default function HomeScreen() {
   const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
@@ -42,22 +47,134 @@ export default function HomeScreen() {
   const [listingType, setListingType] = useState('all');
   const [featured, setFeatured] = useState<ListingCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [nonce, setNonce] = useState(0);
   const [posts, setPosts] = useState<TrendItem[]>([]);
+  const [nearLoc, setNearLoc] = useState<NearLocation | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locDenied, setLocDenied] = useState(false);
+  const nearRef = useRef<NearLocation | null>(null);
+  const loadReq = useRef(0);
 
-  const load = useCallback(() => {
-    const params: Record<string, string> = { limit: '10' };
-    if (listingType !== 'all') params.listingType = listingType;
-    setLoading(true);
-    fetch(getApiUrl('listings', params))
+  const loadPage = useCallback(
+    async (targetPage: number, mode: 'replace' | 'append', loc: NearLocation | null) => {
+      const reqId = ++loadReq.current;
+      const params: Record<string, string> = { page: String(targetPage), limit: String(PAGE_LIMIT) };
+      if (listingType !== 'all') params.listingType = listingType;
+      if (loc && (loc.suburb || loc.city || loc.state)) {
+        params.sort = 'closest';
+        if (loc.suburb) params.nearSuburb = loc.suburb;
+        if (loc.city) params.nearCity = loc.city;
+        if (loc.state) params.nearState = loc.state;
+      }
+      if (mode === 'append') setLoadingMore(true);
+      else if (mode === 'replace') setLoading(true);
+      try {
+        const r = await fetch(getApiUrl('listings', params));
+        const d = await r.json();
+        if (reqId !== loadReq.current) return;
+        const items: ListingCardItem[] = d.listings || [];
+        const p = d.pagination || {};
+        setFeatured((prev) => (mode === 'append' ? [...prev, ...items] : items));
+        setPage(p.page || targetPage);
+        setPages(p.pages || 1);
+      } catch {
+        if (reqId === loadReq.current && mode === 'replace') setFeatured([]);
+      } finally {
+        if (reqId === loadReq.current) {
+          setLoading(false);
+          setLoadingMore(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [listingType]
+  );
+
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    setNonce((n) => n + 1);
+    loadPage(1, 'replace', nearRef.current);
+    fetch(getApiUrl('trends', { limit: '6' }))
       .then((r) => r.json())
-      .then((d) => setFeatured(d.listings || []))
-      .catch(() => setFeatured([]))
-      .finally(() => setLoading(false));
-  }, [listingType]);
+      .then((d) => setPosts(d.posts || []))
+      .catch(() => setPosts([]));
+  }, [loadPage]);
 
+  const loadMore = useCallback(() => {
+    if (loadingMore || page >= pages) return;
+    loadPage(page + 1, 'append', nearRef.current);
+  }, [loadingMore, page, pages, loadPage]);
+
+  // Ask for location once; reverse-geocode coords into suburb/city/state via
+  // the app's geocode endpoint, then bias the feed (same near* params as web).
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          if (!cancelled) setLocDenied(true);
+          return;
+        }
+        setLocating(true);
+        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        const r = await fetch(
+          getApiUrl('geocode', { lat: String(pos.coords.latitude), lon: String(pos.coords.longitude) })
+        );
+        const d = await r.json();
+        const loc: NearLocation | null =
+          d && (d.city || d.state || d.suburb)
+            ? { suburb: d.suburb, city: d.city, state: d.state }
+            : null;
+        if (cancelled) return;
+        nearRef.current = loc;
+        setNearLoc(loc);
+      } catch {
+        if (!cancelled) setLocDenied(true);
+      } finally {
+        if (!cancelled) setLocating(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load once location resolution settles (or is skipped) — the first feed
+  // fetch waits for the geocode so "near you" ordering applies from the start.
+  const locReady = !locating || nearLoc !== null || locDenied;
+  useEffect(() => {
+    if (locReady && page === 1 && featured.length === 0 && !refreshing) {
+      loadPage(1, 'replace', nearRef.current);
+    }
+  }, [locReady, page, featured.length, refreshing, loadPage]);
+
+  // Type pill changes reload page 1 with the current near-location bias.
+  const firstType = useRef(true);
+  useEffect(() => {
+    if (firstType.current) {
+      firstType.current = false;
+      return;
+    }
+    setPage(1);
+    setFeatured([]);
+    loadPage(1, 'replace', nearRef.current);
+  }, [listingType, loadPage]);
+
+  const reloadWith = useCallback(
+    (loc: NearLocation | null) => {
+      nearRef.current = loc;
+      setNearLoc(loc);
+      setPage(1);
+      setFeatured([]);
+      loadPage(1, 'replace', loc);
+    },
+    [loadPage]
+  );
 
   useEffect(() => {
     fetch(getApiUrl('trends', { limit: '6' }))
@@ -83,6 +200,13 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingTop: insetTop + 8, paddingBottom: 40 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
+      }
+      onMomentumScrollEnd={(e) => {
+        const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+        if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 600) loadMore();
+      }}
     >
       <View style={styles.top}>
         <View style={styles.brandRow}>
@@ -126,16 +250,38 @@ export default function HomeScreen() {
         ))}
       </ScrollView>
 
-      <HomeFeaturedSlot />
+      {locating ? (
+        <View style={styles.nearRow}>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={styles.nearText}>Finding homes near you…</Text>
+        </View>
+      ) : nearLoc ? (
+        <View style={styles.nearRow}>
+          <Ionicons name="navigate" size={14} color={colors.primary} />
+          <Text style={styles.nearText} numberOfLines={1}>
+            Near you · {[nearLoc.suburb, nearLoc.city, nearLoc.state].filter(Boolean).join(', ')}
+          </Text>
+          <Pressable onPress={() => reloadWith(null)} hitSlop={8} accessibilityLabel="Clear location filter">
+            <Ionicons name="close-circle" size={18} color={colors.muted} />
+          </Pressable>
+        </View>
+      ) : locDenied ? (
+        <Pressable style={styles.nearRow} onPress={refresh} accessibilityLabel="Enable location">
+          <Ionicons name="location-outline" size={14} color={colors.primary} />
+          <Text style={styles.nearText}>Show homes near you — tap to enable location</Text>
+        </Pressable>
+      ) : null}
+
+      <HomeFeaturedSlot nonce={nonce} />
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Homes for you</Text>
+        <Text style={styles.sectionTitle}>{nearLoc ? 'Homes near you' : 'Homes for you'}</Text>
         <Pressable onPress={() => goSearch()}>
           <Text style={styles.viewAll}>See all</Text>
         </Pressable>
       </View>
 
-      {loading ? (
+      {loading && featured.length === 0 ? (
         <View style={styles.pad}>
           <ListingCardSkeleton />
           <ListingCardSkeleton />
@@ -152,10 +298,19 @@ export default function HomeScreen() {
           {featured.map((item) => (
             <ListingCard key={item._id} item={item} />
           ))}
-          <Pressable style={styles.seeAllBtn} onPress={() => goSearch()}>
-            <Text style={styles.seeAllBtnText}>Browse all listings</Text>
-            <Ionicons name="arrow-forward" size={18} color="#fff" />
-          </Pressable>
+          {loadingMore ? (
+            <ActivityIndicator color={colors.primary} style={{ marginVertical: 16 }} />
+          ) : page < pages ? (
+            <Pressable style={styles.seeAllBtn} onPress={loadMore}>
+              <Text style={styles.seeAllBtnText}>Load more listings</Text>
+              <Ionicons name="arrow-down" size={18} color="#fff" />
+            </Pressable>
+          ) : (
+            <Pressable style={styles.seeAllBtn} onPress={() => goSearch()}>
+              <Text style={styles.seeAllBtnText}>Browse all listings</Text>
+              <Ionicons name="arrow-forward" size={18} color="#fff" />
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -214,6 +369,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: colors.primaryDark, fontWeight: '800', fontSize: 16 },
+  nearRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 20,
+    marginTop: 10,
+    marginBottom: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+  },
+  nearText: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.primaryDark },
   cities: { paddingHorizontal: 20, gap: 8, paddingVertical: 12 },
   city: {
     flexDirection: 'row',
