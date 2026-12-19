@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useAppSafeArea } from '../../../lib/safe-area';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
+import SignInScreen from '../../auth/signin';
 import { colors, radius } from '../../../lib/theme';
 
 function Row({
@@ -43,36 +44,7 @@ export default function AccountScreen() {
   }
 
   if (!user) {
-    return (
-      <View style={[styles.flex, styles.guest, { paddingTop: insetTop + 48 }]}>
-        <View style={styles.logo}>
-          <Ionicons name="home" size={28} color="#fff" />
-        </View>
-        <Text style={styles.guestTitle}>Your account</Text>
-        <Text style={styles.guestBody}>
-          Sign in to save homes, message listers, and post a property.
-        </Text>
-        <Pressable style={styles.primary} onPress={() => router.push('/auth/signin')}>
-          <Text style={styles.primaryText}>Sign in</Text>
-        </Pressable>
-        <Pressable style={styles.secondary} onPress={() => router.push('/auth/signup')}>
-          <Text style={styles.secondaryText}>Create account</Text>
-        </Pressable>
-        <View style={styles.guestLinks}>
-          <Text style={styles.guestLink} onPress={() => router.push('/legal/terms')}>
-            Terms
-          </Text>
-          <Text style={styles.guestLinkDot}>·</Text>
-          <Text style={styles.guestLink} onPress={() => router.push('/legal/privacy')}>
-            Privacy
-          </Text>
-          <Text style={styles.guestLinkDot}>·</Text>
-          <Text style={styles.guestLink} onPress={() => router.push('/support')}>
-            Help
-          </Text>
-        </View>
-      </View>
-    );
+    return <SignInScreen embedded />;
   }
 
   return (
@@ -163,32 +135,6 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
-  guest: { paddingHorizontal: 28, alignItems: 'center' },
-  logo: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  guestTitle: { fontSize: 26, fontWeight: '800', color: colors.ink },
-  guestBody: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 22 },
-  primary: {
-    marginTop: 24,
-    backgroundColor: colors.primary,
-    alignSelf: 'stretch',
-    paddingVertical: 16,
-    borderRadius: radius.md,
-    alignItems: 'center',
-  },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  secondary: { marginTop: 12, paddingVertical: 14 },
-  secondaryText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
-  guestLinks: { flexDirection: 'row', gap: 8, marginTop: 20 },
-  guestLink: { color: colors.muted, fontSize: 13, fontWeight: '600' },
-  guestLinkDot: { color: colors.faint, fontSize: 13 },
   head: { alignItems: 'center', paddingHorizontal: 20, marginBottom: 20 },
   avatar: {
     width: 72,

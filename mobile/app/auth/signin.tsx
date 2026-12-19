@@ -19,7 +19,7 @@ import { SocialAuthButtons } from '../../components/SocialAuthButtons';
 import { colors, radius } from '../../lib/theme';
 import { useAppSafeArea } from '../../lib/safe-area';
 
-export default function SignInScreen() {
+export default function SignInScreen({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const { setAuth } = useAuth();
   const { top: insetTop, bottom: insetBottom } = useAppSafeArea();
@@ -55,7 +55,7 @@ export default function SignInScreen() {
       }
       if (data.token && data.user) {
         await setAuth(data.token, data.user);
-        router.replace('/');
+        if (!embedded) router.replace('/');
       } else {
         setError('Invalid response');
       }
@@ -76,9 +76,11 @@ export default function SignInScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          <Pressable onPress={() => router.back()} style={styles.back} hitSlop={12}>
-            <Ionicons name="close" size={26} color={colors.ink} />
-          </Pressable>
+          {!embedded ? (
+            <Pressable onPress={() => router.back()} style={styles.back} hitSlop={12}>
+              <Ionicons name="close" size={26} color={colors.ink} />
+            </Pressable>
+          ) : null}
           <View style={styles.logo}>
             <Ionicons name="home" size={26} color="#fff" />
           </View>
