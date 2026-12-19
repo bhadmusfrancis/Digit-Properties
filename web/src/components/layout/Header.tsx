@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { Suspense, useState } from 'react';
 import { GlobalPropertySearch, GlobalPropertySearchFallback } from '@/components/layout/GlobalPropertySearch';
+import { FestiveLights } from '@/components/festive/FestiveLights';
+import { SantaHat, SnowflakeIcon } from '@/components/festive/decorations';
+import { FESTIVE_ENABLED } from '@/lib/festive';
 
 export function Header() {
   const { data: session, status } = useSession();
@@ -12,10 +15,20 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm">
+      {FESTIVE_ENABLED && (
+        <div className="festive-topbar text-white">
+          <p className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-center text-[11px] font-semibold tracking-wide sm:text-xs">
+            <SnowflakeIcon className="h-3.5 w-3.5 shrink-0" />
+            <span>Merry Christmas &amp; a Prosperous New Year from Digit Properties</span>
+            <SnowflakeIcon className="h-3.5 w-3.5 shrink-0" />
+          </p>
+        </div>
+      )}
       <nav className="mx-auto flex min-h-[56px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-0 sm:h-16 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white text-sm font-bold shadow-md">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white text-sm font-bold shadow-md">
             DP
+            <SantaHat className="absolute -top-2.5 -left-2.5 h-6 w-6 -rotate-12 drop-shadow" />
           </div>
           <span className="text-lg font-bold text-gray-900 sm:text-xl">Digit Properties</span>
         </Link>
@@ -184,6 +197,9 @@ export function Header() {
           </div>
         </div>
       )}
+
+      <FestiveLights bulbs={44} className="hidden sm:block" />
+      <FestiveLights bulbs={20} className="sm:hidden" />
     </header>
   );
 }

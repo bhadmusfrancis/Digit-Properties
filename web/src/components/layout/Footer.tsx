@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { buildLocationLandingPath } from '@/lib/location-seo';
 import { LISTING_TYPE, SOCIAL_LINKS } from '@/lib/constants';
 import { CONTACT_EMAIL } from '@/lib/site-contact';
+import { FESTIVE_ENABLED } from '@/lib/festive';
+import { SnowflakeIcon } from '@/components/festive/decorations';
 
 export function Footer() {
   return (
@@ -112,6 +114,15 @@ export function Footer() {
             </ul>
           </div>
         </div>
+        {FESTIVE_ENABLED && (
+          <div className="mt-10 flex items-center justify-center gap-3 text-center">
+            <SnowflakeIcon className="h-4 w-4 shrink-0 text-sky-300" />
+            <p className="text-sm font-medium text-amber-300">
+              Season&apos;s Greetings — wishing you a Merry Christmas &amp; a prosperous New Year
+            </p>
+            <SnowflakeIcon className="h-4 w-4 shrink-0 text-sky-300" />
+          </div>
+        )}
         <div className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
           <Link href="/terms" className="hover:text-gray-300">Terms of Service</Link>
           <Link href="/privacy" className="hover:text-gray-300">Privacy Policy</Link>

@@ -11,6 +11,8 @@ import { getAdsenseEnabled } from '@/lib/adsense-enabled';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/structured-data';
 import { TWITTER_HANDLE } from '@/lib/constants';
+import { Snowfall } from '@/components/festive/Snowfall';
+import { FESTIVE_ENABLED } from '@/lib/festive';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-geist-sans' });
 
@@ -49,12 +51,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const adsenseEnabled = await getAdsenseEnabled();
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
+      <body className={`min-h-screen ${FESTIVE_ENABLED ? 'bg-[#eef3fb]' : 'bg-gray-50'} text-gray-900 antialiased`}>
         <JsonLd data={[buildOrganizationJsonLd(), buildWebSiteJsonLd()]} />
         <GoogleTagManager />
         <GoogleTagManagerNoScript />
         {adsenseEnabled ? <GoogleAdSense /> : null}
         <Providers>
+          <Snowfall />
           <div className="flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">{children}</main>
