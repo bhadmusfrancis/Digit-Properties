@@ -6,8 +6,6 @@ import { AppImage } from '../../components/AppImage';
 import { TrendHtmlBody } from '../../components/TrendHtmlBody';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { BackToTop } from '../../components/BackToTop';
-import { bottomNavHeight } from '../../components/BottomNav';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Post = {
   _id: string;
@@ -32,7 +30,6 @@ export default function TrendPostScreen() {
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<ScrollView>(null);
   const [showTop, setShowTop] = useState(false);
-  const { bottom: insetBottom } = useSafeAreaInsets();
 
   useEffect(() => {
     if (!slug) return;
@@ -106,7 +103,7 @@ export default function TrendPostScreen() {
       </ScrollView>
       <BackToTop
         visible={showTop}
-        bottom={bottomNavHeight(insetBottom) + 20}
+        bottom={20}
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
     </View>

@@ -255,7 +255,7 @@ export default function ListingDetailScreen() {
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: navH + 170 }}
+        contentContainerStyle={{ paddingBottom: 170 }}
         onScroll={(e) => {
           const y = e.nativeEvent.contentOffset.y;
           setShowTop(y > 700);
@@ -500,12 +500,12 @@ export default function ListingDetailScreen() {
 
       <BackToTop
         visible={showTop}
-        bottom={navH + 140}
+        bottom={84}
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
 
       {!hideCta ? (
-      <View style={[styles.cta, { bottom: navH }]}>
+      <View style={[styles.cta, { bottom: 0 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>

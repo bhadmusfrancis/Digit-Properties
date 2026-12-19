@@ -4,8 +4,6 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { getApiUrl } from '../../lib/api';
 import { AppImage } from '../../components/AppImage';
 import { BackToTop } from '../../components/BackToTop';
-import { bottomNavHeight } from '../../components/BottomNav';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TrendPost = {
   _id: string;
@@ -27,7 +25,6 @@ export default function TrendsScreen() {
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<ScrollView>(null);
   const [showTop, setShowTop] = useState(false);
-  const { bottom: insetBottom } = useSafeAreaInsets();
 
   useEffect(() => {
     const url = category ? getApiUrl('trends', { category }) : getApiUrl('trends');
@@ -81,7 +78,7 @@ export default function TrendsScreen() {
       </ScrollView>
       <BackToTop
         visible={showTop}
-        bottom={bottomNavHeight(insetBottom) + 20}
+        bottom={20}
         onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
       />
     </View>
