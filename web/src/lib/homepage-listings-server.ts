@@ -3,6 +3,7 @@ import { dbConnect } from '@/lib/db';
 import { hasUsableMongoUri } from '@/lib/mongo-uri';
 import Listing from '@/models/Listing';
 import Trend from '@/models/Trend';
+import '@/models/User';
 import { LISTING_STATUS, TREND_STATUS } from '@/lib/constants';
 import { LISTING_HAS_MEDIA_FIELD, LISTING_MARKET_AVAILABLE_FIELD } from '@/lib/listing-proximity-sort';
 import { shapePublicCreatedBy, USER_PUBLIC_BADGE_FIELDS } from '@/lib/verification';
