@@ -21,11 +21,9 @@ const APP_HEADERS = {
 const GOOGLE_MAPS_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
 const TILE_PROVIDERS: { url: (z: number, x: number, y: number) => string; headers?: Record<string, string>; credit: string }[] = [
-  {
-    url: (z, x, y) => `https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
-    headers: APP_HEADERS,
-    credit: '© OpenStreetMap © CARTO',
-  },
+  // NOTE: CARTO basemaps now return a 200 "API KEY REQUIRED" watermark image for
+  // keyless tile requests, which can't be detected via onError — so it is not a
+  // usable provider anymore.
   {
     url: (z, x, y) => `https://maps.wikimedia.org/osm-intl/${z}/${x}/${y}.png`,
     headers: APP_HEADERS,

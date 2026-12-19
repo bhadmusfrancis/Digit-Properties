@@ -40,6 +40,26 @@ function stripWhatsAppMarkup(s: string): string {
   return s.replace(/[*_~]([^*_~\n]+)[*_~]/g, '$1');
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  naira: '₦',
+};
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&([a-z]+);/gi, (m, name) => NAMED_ENTITIES[name.toLowerCase()] ?? m);
+}
+
 export function cleanListingDescription(
   description?: string | null,
   originalDescription?: string | null
@@ -60,5 +80,7 @@ export function cleanListingDescription(
     blocks = blocks.filter((b) => !blockIsOriginal(b, originalWords));
   }
 
-  return stripWhatsAppMarkup(blocks.join('\n\n')).replace(/\n{3,}/g, '\n\n').trim();
+  return decodeEntities(stripWhatsAppMarkup(blocks.join('\n\n')))
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
