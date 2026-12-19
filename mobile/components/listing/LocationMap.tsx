@@ -122,6 +122,8 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
           `https://maps.googleapis.com/maps/api/staticmap?center=${coords.lat},${coords.lng}` +
           `&zoom=15&size=640x360&scale=2&maptype=roadmap` +
           `&markers=color:0x0d9488%7C${coords.lat},${coords.lng}&key=${GOOGLE_MAPS_KEY}`,
+        // The key is HTTP-referrer restricted — send the allowed referer.
+        headers: { Referer: 'https://www.digitproperties.com/' },
         credit: '© Google Maps',
         fullImage: true,
       });
@@ -163,7 +165,7 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
             {active.fullImage ? (
               <Image
                 key={active.url}
-                source={{ uri: active.url }}
+                source={{ uri: active.url, headers: active.headers }}
                 style={styles.tileFull}
                 resizeMode="cover"
                 onError={advanceProvider}
