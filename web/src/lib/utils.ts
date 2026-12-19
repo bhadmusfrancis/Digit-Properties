@@ -53,7 +53,11 @@ export function plainTextExcerpt(
   const t = stripHtml(html ?? '').trim();
   const base = (t || stripHtml(fallback).trim() || fallback).trim();
   if (base.length <= maxLen) return base;
-  return base.slice(0, maxLen);
+  const cut = base.slice(0, maxLen);
+  // Never end on a lone high surrogate — half of an emoji pair serializes as a
+  // truncated \uXXXX escape and breaks JSON-LD / meta output.
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
 }
 
 export function escapeHtml(s: string): string {
