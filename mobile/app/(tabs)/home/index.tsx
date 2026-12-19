@@ -129,7 +129,7 @@ export default function HomeScreen() {
         }
         setLocating(true);
         // Last-known is instant and usually close enough for suburb-level bias.
-        let pos = await Location.getLastKnownPositionAsync().catch(() => null);
+        let pos = await timeout(Location.getLastKnownPositionAsync(), 5000).catch(() => null);
         if (!pos) {
           pos = await timeout(
             Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
