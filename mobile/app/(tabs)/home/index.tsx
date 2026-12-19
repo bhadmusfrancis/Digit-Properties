@@ -7,6 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { getApiUrl } from '../../../lib/api';
 import { colors, radius, shadow } from '../../../lib/theme';
+import { FESTIVE_ENABLED, festiveColors, festiveGreeting } from '../../../lib/festive';
+import { FestiveSparkles } from '../../../components/festive/FestiveSparkles';
+import { FestiveLights } from '../../../components/festive/FestiveLights';
 import { greetingForNow } from '../../../lib/format';
 import { SearchBar } from '../../../components/SearchBar';
 import { FilterPills } from '../../../components/FilterPills';
@@ -111,8 +114,12 @@ export default function HomeScreen() {
 
   // Ask for location once; reverse-geocode coords into suburb/city/state via
   // the app's geocode endpoint, then bias the feed (same near* params as web).
+  // Every async step is bounded — a jammed location provider (e.g. stalled
+  // Play services) must never leave the feed stuck on "Finding homes near you".
   useEffect(() => {
     let cancelled = false;
+    const timeout = <T,>(p: Promise<T>, ms: number) =>
+      Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
@@ -121,9 +128,19 @@ export default function HomeScreen() {
           return;
         }
         setLocating(true);
-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-        const r = await fetch(
-          getApiUrl('geocode', { lat: String(pos.coords.latitude), lon: String(pos.coords.longitude) })
+        // Last-known is instant and usually close enough for suburb-level bias.
+        let pos = await Location.getLastKnownPositionAsync().catch(() => null);
+        if (!pos) {
+          pos = await timeout(
+            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+            10000
+          );
+        }
+        const r = await timeout(
+          fetch(
+            getApiUrl('geocode', { lat: String(pos.coords.latitude), lon: String(pos.coords.longitude) })
+          ),
+          8000
         );
         const d = await r.json();
         const loc: NearLocation | null =
@@ -208,11 +225,14 @@ export default function HomeScreen() {
         if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 600) loadMore();
       }}
     >
-      <View style={styles.top}>
+      <View style={[styles.top, FESTIVE_ENABLED && styles.topFestive]}>
+        {FESTIVE_ENABLED ? <FestiveSparkles /> : null}
         <View style={styles.brandRow}>
           <View>
-            <Text style={styles.hello}>{greetingForNow(user?.name)}</Text>
-            <Text style={styles.brand}>Find a home in Nigeria</Text>
+            <Text style={[styles.hello, FESTIVE_ENABLED && styles.helloFestive]}>
+              {FESTIVE_ENABLED ? festiveGreeting(user?.name) : greetingForNow(user?.name)}
+            </Text>
+            <Text style={[styles.brand, FESTIVE_ENABLED && styles.brandFestive]}>Find a home in Nigeria</Text>
           </View>
           <Pressable
             style={styles.avatar}
@@ -226,6 +246,13 @@ export default function HomeScreen() {
             )}
           </Pressable>
         </View>
+        {FESTIVE_ENABLED ? (
+          <View style={styles.festivePill}>
+            <Ionicons name="snow" size={13} color={festiveColors.goldSoft} />
+            <Text style={styles.festivePillText}>Season&apos;s Greetings · Merry Christmas &amp; Happy New Year</Text>
+            <Ionicons name="gift" size={13} color={festiveColors.gold} />
+          </View>
+        ) : null}
         <SearchBar
           value={q}
           onChangeText={setQ}
@@ -236,6 +263,8 @@ export default function HomeScreen() {
           <FilterPills pills={TYPE_PILLS} activeId={listingType} onChange={setListingType} />
         </View>
       </View>
+
+      <FestiveLights bulbs={26} />
 
       <ScrollView
         horizontal
@@ -275,7 +304,10 @@ export default function HomeScreen() {
       <HomeFeaturedSlot nonce={nonce} />
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>{nearLoc ? 'Homes near you' : 'Homes for you'}</Text>
+        <View style={styles.sectionTitleRow}>
+          {FESTIVE_ENABLED ? <Ionicons name="snow" size={15} color={festiveColors.crimson} /> : null}
+          <Text style={styles.sectionTitle}>{nearLoc ? 'Homes near you' : 'Homes for you'}</Text>
+        </View>
         <Pressable onPress={() => goSearch()}>
           <Text style={styles.viewAll}>See all</Text>
         </Pressable>
@@ -352,6 +384,30 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
   top: { paddingHorizontal: 20, paddingBottom: 8 },
+  topFestive: {
+    backgroundColor: festiveColors.nightGreen,
+    paddingTop: 8,
+    paddingBottom: 22,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    overflow: 'hidden',
+  },
+  helloFestive: { color: festiveColors.mint },
+  brandFestive: { color: '#fff' },
+  festivePill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: 'rgba(251, 191, 36, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(253, 230, 138, 0.45)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    marginBottom: 14,
+  },
+  festivePillText: { color: festiveColors.goldSoft, fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   brandRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -403,6 +459,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
   },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sectionTitle: { fontSize: 20, fontWeight: '800', color: colors.ink },
   viewAll: { fontSize: 14, fontWeight: '600', color: colors.primary },
   pad: { paddingHorizontal: 20 },

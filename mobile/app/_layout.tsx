@@ -6,6 +6,7 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { AuthProvider } from '../contexts/AuthContext';
 import { SavedProvider } from '../contexts/SavedContext';
 import { BottomNav } from '../components/BottomNav';
+import { Snowfall } from '../components/festive/Snowfall';
 import { colors } from '../lib/theme';
 import { useApplyOtaUpdate } from '../lib/apply-ota-update';
 
@@ -72,6 +73,7 @@ export default function RootLayout() {
             <Stack.Screen name="settings/delete-account" />
           </Stack>
           <BottomNav />
+          <Snowfall />
           </View>
         </SavedProvider>
       </AuthProvider>

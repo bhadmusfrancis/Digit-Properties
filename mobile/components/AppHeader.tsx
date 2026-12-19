@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppSafeArea } from '../lib/safe-area';
+import { FestiveLights } from './festive/FestiveLights';
+import { FESTIVE_ENABLED, festiveColors } from '../lib/festive';
 
 const TEAL = '#0d9488';
 const SLATE_600 = '#475569';
@@ -46,7 +48,8 @@ export function AppHeader() {
   };
 
   return (
-    <View style={styles.wrap}>
+    <View>
+      <View style={styles.wrap}>
       <Pressable
         style={styles.logoWrap}
         onPress={() => router.push('/(tabs)/home')}
@@ -56,6 +59,7 @@ export function AppHeader() {
           <Text style={styles.logoText}>DP</Text>
         </View>
         <Text style={styles.logoTitle} numberOfLines={1}>Digit Properties</Text>
+        {FESTIVE_ENABLED ? <Ionicons name="snow" size={15} color={festiveColors.sky} /> : null}
       </Pressable>
 
       <Pressable
@@ -151,6 +155,8 @@ export function AppHeader() {
               </View>
         </View>
       </Modal>
+      </View>
+      <FestiveLights bulbs={26} />
     </View>
   );
 }
