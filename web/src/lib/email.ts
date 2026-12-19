@@ -143,6 +143,21 @@ export async function sendPasswordResetEmail(to: string, name: string, resetUrl:
   return { ok: result.ok };
 }
 
+/** Tell a passwordless (OAuth) account holder to use social sign-in instead of a reset link. */
+export async function sendOAuthAccountEmail(to: string, name: string): Promise<{ ok: boolean }> {
+  const subject = `Sign in to ${APP_NAME} with your social account`;
+  const body = `
+    <p>Hi ${name || 'there'},</p>
+    <p>You requested a password reset for your ${APP_NAME} account — but this account was created with social sign-in (Google/Facebook) and has no password to reset.</p>
+    <p>Sign in with the same social account you used originally and you'll land straight in your dashboard.</p>
+    <p><a href="${APP_URL}/auth/signin" style="color: #0d9488; font-weight: 600; text-decoration: underline;">Go to sign in</a></p>
+    <p>If you'd like to add a password anyway, sign in first, then contact support and we'll help you set one.</p>
+    <p>If you didn't request this, you can ignore this email.</p>`;
+  const result = await sendEmail({ to, subject, html: wrapBody('Social sign-in', body) });
+  if (!result.ok) console.error('[email] sendOAuthAccountEmail failed for', to, result.error);
+  return { ok: result.ok };
+}
+
 export async function sendAdminNewUser(name: string, email: string): Promise<{ ok: boolean }> {
   const vars = { name, email, appName: APP_NAME, appUrl: APP_URL };
   const t = await getEmailTemplate('new_user_admin');

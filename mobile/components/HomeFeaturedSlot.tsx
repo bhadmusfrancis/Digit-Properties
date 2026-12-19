@@ -38,7 +38,7 @@ export function HomeFeaturedSlot({ placement = 'home_featured', nonce = 0 }: { p
 
   useEffect(() => {
     setSlot(null);
-    apiFetch('ads/slot', { params: { placement, _t: String(Date.now()), nonce: String(nonce) } })
+    apiFetch('ads/slot', { params: { placement, native: '1', _t: String(Date.now()), nonce: String(nonce) } })
       .then((r) => r.json())
       .then((d) => setSlot(d))
       .catch(() => setSlot(null));

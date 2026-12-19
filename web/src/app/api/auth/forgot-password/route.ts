@@ -25,9 +25,21 @@ export async function POST(req: Request) {
     }
     const { email, client } = parsed.data;
     await dbConnect();
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).collation({
+      locale: 'en',
+      strength: 2,
+    });
     const message = 'If an account exists with this email, you will receive a password reset link.';
-    if (!user || !user.password) {
+    if (!user) {
+      return NextResponse.json({ ok: true, message });
+    }
+    if (!user.password) {
+      // OAuth-only account (e.g. Google sign-in) — there is no password to
+      // reset. Tell the user how to sign in instead of staying silent.
+      const { sendOAuthAccountEmail } = await import('@/lib/email');
+      await sendOAuthAccountEmail(user.email, user.name).catch((e) =>
+        console.error('[forgot-password] oauth notice failed:', e)
+      );
       return NextResponse.json({ ok: true, message });
     }
     const passwordResetToken = crypto.randomBytes(32).toString('hex');

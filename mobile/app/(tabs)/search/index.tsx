@@ -43,7 +43,7 @@ export default function SearchScreen() {
   const [listings, setListings] = useState<ListingCardItem[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -146,9 +146,7 @@ export default function SearchScreen() {
           <Text style={styles.meta} onPress={() => setStateFilter('')}>
             {stateFilter} · tap to clear
           </Text>
-        ) : (
-          <Text style={styles.meta}>{loading ? 'Searching…' : `${total} home${total === 1 ? '' : 's'}`}</Text>
-        )}
+        ) : null}
       </View>
       {loading && listings.length === 0 ? (
         <View style={styles.pad}>

@@ -22,6 +22,9 @@ export async function GET(req: Request) {
     if (!isValidAdPlacement(placement)) {
       return NextResponse.json({ error: 'Invalid placement' }, { status: 400 });
     }
+    // Native app clients can't render script-tag network ads — they get the
+    // listing/user-ad pool only.
+    const nativeOnly = searchParams.get('native') === '1' || searchParams.get('client') === 'app';
 
     await dbConnect();
     const now = new Date();
@@ -74,17 +77,19 @@ export async function GET(req: Request) {
     }
 
     const config = await AdConfig.findOne().lean();
-    const adsenseEnabled = config?.adsenseEnabled !== false;
-    const adsense = config?.adsense as Record<string, string> | undefined;
-    const adsenseCode = adsenseEnabled ? placementConfigValue(adsense, placement) : undefined;
-    if (adsenseCode) {
-      networkPool.push({ type: 'adsense', code: adsenseCode });
-    }
+    if (!nativeOnly) {
+      const adsenseEnabled = config?.adsenseEnabled !== false;
+      const adsense = config?.adsense as Record<string, string> | undefined;
+      const adsenseCode = adsenseEnabled ? placementConfigValue(adsense, placement) : undefined;
+      if (adsenseCode) {
+        networkPool.push({ type: 'adsense', code: adsenseCode });
+      }
 
-    const adsterra = config?.adsterra as Record<string, string> | undefined;
-    const adsterraCode = placementConfigValue(adsterra, placement);
-    if (adsterraCode && !adsenseReviewMode) {
-      networkPool.push({ type: 'adsterra', code: adsterraCode });
+      const adsterra = config?.adsterra as Record<string, string> | undefined;
+      const adsterraCode = placementConfigValue(adsterra, placement);
+      if (adsterraCode && !adsenseReviewMode) {
+        networkPool.push({ type: 'adsterra', code: adsterraCode });
+      }
     }
 
     if (contentPool.length === 0 && networkPool.length === 0) {

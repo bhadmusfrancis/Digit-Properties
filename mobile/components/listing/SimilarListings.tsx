@@ -68,10 +68,6 @@ export function SimilarListings({ listingId }: { listingId: string }) {
           <Text style={styles.section}>Similar properties</Text>
           <Text style={styles.sub}>Same property type · with photos or videos · closest first</Text>
         </View>
-        <View style={styles.countBadge}>
-          <Ionicons name="albums-outline" size={13} color={colors.primaryDark} />
-          <Text style={styles.countText}>{items.length}</Text>
-        </View>
       </View>
 
       <View style={styles.list}>
@@ -106,16 +102,6 @@ const styles = StyleSheet.create({
   },
   section: { fontSize: 18, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   sub: { fontSize: 12, color: colors.faint, marginTop: 3 },
-  countBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-  },
-  countText: { color: colors.primaryDark, fontSize: 12, fontWeight: '700' },
   list: { paddingHorizontal: 16 },
   footer: { marginVertical: 14 },
   loadMore: {

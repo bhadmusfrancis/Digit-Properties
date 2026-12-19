@@ -505,7 +505,7 @@ export default function ListingDetailScreen() {
       />
 
       {!hideCta ? (
-      <View style={[styles.cta, { bottom: navH, paddingTop: 8, paddingBottom: 0 }]}>
+      <View style={[styles.cta, { bottom: navH - 4 }]}>
         <View style={{ flex: 1, gap: 8 }}>
           {token && (contactName || contactPhone) ? (
             <View>
@@ -713,14 +713,20 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, color: colors.body, fontWeight: '500' },
   cta: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: 10,
+    right: 10,
     bottom: 0,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: colors.card,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 8,
   },
   ctaHint: { fontSize: 11, color: colors.faint, fontWeight: '600' },
   ctaName: { fontSize: 15, fontWeight: '700', color: colors.ink },

@@ -18,6 +18,8 @@ const APP_HEADERS = {
   Referer: 'https://www.digitproperties.com/',
 };
 
+const GOOGLE_MAPS_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+
 const TILE_PROVIDERS: { url: (z: number, x: number, y: number) => string; headers?: Record<string, string>; credit: string }[] = [
   {
     url: (z, x, y) => `https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
@@ -106,17 +108,32 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLabel)}`;
   const openDirections = () => Linking.openURL(directionsUrl).catch(() => {});
 
-  let tileUrl: string | null = null;
+  // Provider 0: Google Static Maps (preferred — the key is bundled publicly and
+  // gives a proper Google road map). Providers 1..N: open tile servers.
+  type Provider = { url: string; headers?: Record<string, string>; credit: string; fullImage?: boolean };
+  const providers: Provider[] = [];
   let tileTop = 0;
   let markerLeft = '50%' as `${number}%`;
   let markerTop = '50%' as `${number}%`;
   if (coords) {
+    if (GOOGLE_MAPS_KEY) {
+      providers.push({
+        url:
+          `https://maps.googleapis.com/maps/api/staticmap?center=${coords.lat},${coords.lng}` +
+          `&zoom=15&size=640x360&scale=2&maptype=roadmap` +
+          `&markers=color:0x0d9488%7C${coords.lat},${coords.lng}&key=${GOOGLE_MAPS_KEY}`,
+        credit: '© Google Maps',
+        fullImage: true,
+      });
+    }
     const { x, y } = lonLatToTileFraction(coords.lng, coords.lat, ZOOM);
     const tx = Math.floor(x);
     const ty = Math.floor(y);
     const fx = x - tx;
     const fy = y - ty;
-    tileUrl = TILE_PROVIDERS[providerIdx]?.url(ZOOM, tx, ty) ?? null;
+    for (const p of TILE_PROVIDERS) {
+      providers.push({ url: p.url(ZOOM, tx, ty), headers: p.headers, credit: p.credit });
+    }
     // Stretch the 256px tile to the card width, then vertically center the
     // marker within the MAP_HEIGHT window (clamped so the map stays covered).
     const w = mapWidth || 256;
@@ -124,6 +141,11 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
     markerLeft = `${fx * 100}%`;
     markerTop = `${fy * 100}%`;
   }
+  const active = providers[providerIdx] ?? null;
+  const advanceProvider = () => {
+    if (providerIdx + 1 < providers.length) setProviderIdx(providerIdx + 1);
+    else setTileFailed(true);
+  };
 
   return (
     <View style={styles.card}>
@@ -135,25 +157,32 @@ export function LocationMap({ coordinates, addressLabel, geocodeQuery }: Props) 
         </View>
       ) : null}
 
-      {tileUrl && !tileFailed ? (
+      {active && !tileFailed ? (
         <Pressable onPress={() => Linking.openURL(viewUrl).catch(() => {})} accessibilityLabel="View location on map">
           <View style={styles.mapClip} onLayout={(e) => setMapWidth(e.nativeEvent.layout.width)}>
-            <View style={[styles.mapInner, { top: tileTop, width: mapWidth || '100%', height: mapWidth || '100%' }]}>
+            {active.fullImage ? (
               <Image
-                key={tileUrl}
-                source={{ uri: tileUrl, headers: TILE_PROVIDERS[providerIdx]?.headers }}
-                style={styles.tile}
+                key={active.url}
+                source={{ uri: active.url }}
+                style={styles.tileFull}
                 resizeMode="cover"
-                onError={() => {
-                  if (providerIdx + 1 < TILE_PROVIDERS.length) setProviderIdx(providerIdx + 1);
-                  else setTileFailed(true);
-                }}
+                onError={advanceProvider}
               />
-              <View style={[styles.markerWrap, { left: markerLeft, top: markerTop }]}>
-                <Ionicons name="location" size={30} color="#dc2626" />
+            ) : (
+              <View style={[styles.mapInner, { top: tileTop, width: mapWidth || '100%', height: mapWidth || '100%' }]}>
+                <Image
+                  key={active.url}
+                  source={{ uri: active.url, headers: active.headers }}
+                  style={styles.tile}
+                  resizeMode="cover"
+                  onError={advanceProvider}
+                />
+                <View style={[styles.markerWrap, { left: markerLeft, top: markerTop }]}>
+                  <Ionicons name="location" size={30} color="#dc2626" />
+                </View>
               </View>
-            </View>
-            <Text style={styles.attribution}>{TILE_PROVIDERS[providerIdx]?.credit || '© OpenStreetMap'}</Text>
+            )}
+            <Text style={styles.attribution}>{active.credit}</Text>
           </View>
         </Pressable>
       ) : geocoding ? (
@@ -196,6 +225,7 @@ const styles = StyleSheet.create({
   },
   mapInner: { position: 'absolute', left: 0 },
   tile: { width: '100%', height: '100%' },
+  tileFull: { width: '100%', height: '100%' },
   markerWrap: { position: 'absolute', transform: [{ translateX: -15 }, { translateY: -30 }] },
   attribution: {
     position: 'absolute',
