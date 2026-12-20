@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   }
 
   const origin = getAppOrigin(req);
-  const callback = mobileOAuthCallbackUrl(origin);
+  const callback = mobileOAuthCallbackUrl(origin, provider);
   const state = createOAuthState(provider, redirectUri);
 
   if (provider === 'google') {

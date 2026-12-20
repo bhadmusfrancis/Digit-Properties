@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/db';
 import User from '@/models/User';
 import { USER_ROLES } from '@/lib/constants';
@@ -33,8 +34,15 @@ export function getAppOrigin(req: Request): string {
   return 'https://www.digitproperties.com';
 }
 
-export function mobileOAuthCallbackUrl(origin: string): string {
-  return `${origin.replace(/\/$/, '')}/api/auth/mobile-oauth/callback`;
+/**
+ * Redirect URI sent to Google/Facebook. Must be registered in the provider console —
+ * the NextAuth callback path `/api/auth/callback/{provider}` is already registered
+ * (the custom `/api/auth/mobile-oauth/callback` is not, and Google rejects it with
+ * redirect_uri_mismatch). The provider redirects the browser to that path where a
+ * dedicated route intercepts mobile states and delegates web sign-ins to NextAuth.
+ */
+export function mobileOAuthCallbackUrl(origin: string, provider: MobileOAuthProvider): string {
+  return `${origin.replace(/\/$/, '')}/api/auth/callback/${provider}`;
 }
 
 /** Only allow returning into the Digit Properties app scheme. */
@@ -124,4 +132,111 @@ export function buildAppErrorDeepLink(redirectUri: string, error: string): strin
   const u = new URL(redirectUri);
   u.searchParams.set('error', error);
   return u.toString();
+}
+
+async function exchangeGoogleCode(code: string, redirectUri: string) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) throw new Error('Google OAuth not configured');
+
+  const body = new URLSearchParams({
+    code,
+    client_id: clientId,
+    client_secret: clientSecret,
+    redirect_uri: redirectUri,
+    grant_type: 'authorization_code',
+  });
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  if (!tokenRes.ok) throw new Error('Google token exchange failed');
+  const tokenData = (await tokenRes.json()) as { access_token?: string; id_token?: string };
+  if (!tokenData.access_token) throw new Error('Google access token missing');
+
+  const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+  if (!profileRes.ok) throw new Error('Google profile fetch failed');
+  const profile = (await profileRes.json()) as { email?: string; name?: string };
+  if (!profile.email) throw new Error('Google email required');
+  return {
+    email: profile.email,
+    name: profile.name || profile.email.split('@')[0],
+  };
+}
+
+async function exchangeFacebookCode(code: string, redirectUri: string) {
+  const clientId = process.env.FACEBOOK_CLIENT_ID;
+  const clientSecret = process.env.FACEBOOK_CLIENT_SECRET;
+  if (!clientId || !clientSecret) throw new Error('Facebook OAuth not configured');
+
+  const tokenUrl = new URL('https://graph.facebook.com/v18.0/oauth/access_token');
+  tokenUrl.searchParams.set('client_id', clientId);
+  tokenUrl.searchParams.set('client_secret', clientSecret);
+  tokenUrl.searchParams.set('redirect_uri', redirectUri);
+  tokenUrl.searchParams.set('code', code);
+  const tokenRes = await fetch(tokenUrl.toString());
+  if (!tokenRes.ok) throw new Error('Facebook token exchange failed');
+  const tokenData = (await tokenRes.json()) as { access_token?: string };
+  if (!tokenData.access_token) throw new Error('Facebook access token missing');
+
+  const profileRes = await fetch(
+    `https://graph.facebook.com/me?fields=id,email,name&access_token=${encodeURIComponent(tokenData.access_token)}`
+  );
+  if (!profileRes.ok) throw new Error('Facebook profile fetch failed');
+  const profile = (await profileRes.json()) as { email?: string; name?: string };
+  if (!profile.email) throw new Error('Facebook email permission required');
+  return {
+    email: profile.email,
+    name: profile.name || profile.email.split('@')[0],
+  };
+}
+
+/**
+ * Handles a provider redirect carrying a mobile OAuth state: exchanges the code
+ * (the request's own origin + path is the redirect URI used at authorize time),
+ * creates the app session, and 302s into the app deep link.
+ * `expectedProvider` enforces the provider for routes pinned to one (e.g.
+ * `/api/auth/callback/google`); omit it to take the provider from the state.
+ */
+export async function handleMobileOAuthCallback(
+  req: Request,
+  expectedProvider?: MobileOAuthProvider
+): Promise<NextResponse> {
+  const url = new URL(req.url);
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const oauthError = url.searchParams.get('error');
+
+  const parsed = state ? parseOAuthState(state) : null;
+  const fallbackRedirect = 'digitproperties://auth/oauth';
+
+  if (!parsed || (expectedProvider && parsed.p !== expectedProvider)) {
+    return NextResponse.redirect(buildAppErrorDeepLink(fallbackRedirect, 'Invalid or expired sign-in session'));
+  }
+
+  if (oauthError || !code) {
+    return NextResponse.redirect(
+      buildAppErrorDeepLink(parsed.r, oauthError === 'access_denied' ? 'Sign-in cancelled' : 'Sign-in failed')
+    );
+  }
+
+  // The provider sent the code to this exact URL — reusing it keeps the token
+  // exchange redirect_uri identical to the one sent at authorize time.
+  const redirectUri = `${getAppOrigin(req)}${url.pathname}`;
+
+  try {
+    const profile =
+      parsed.p === 'google'
+        ? await exchangeGoogleCode(code, redirectUri)
+        : await exchangeFacebookCode(code, redirectUri);
+    const session = await upsertSocialUser(profile.email, profile.name);
+    return NextResponse.redirect(buildAppDeepLink(parsed.r, session));
+  } catch (e) {
+    console.error('[mobile-oauth/callback]', e);
+    const message = e instanceof Error ? e.message : 'Social sign-in failed';
+    return NextResponse.redirect(buildAppErrorDeepLink(parsed.r, message));
+  }
 }

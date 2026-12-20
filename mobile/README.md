@@ -21,11 +21,7 @@ Copy `.env.example` to `.env` if you need Google / Facebook sign-in keys.
 | `EXPO_PUBLIC_FACEBOOK_APP_ID` | Shows Facebook button; same value as web `FACEBOOK_CLIENT_ID` |
 | `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Google Maps on Android (native builds) |
 
-Mobile Google/Facebook sign-in uses an HTTPS bridge on the website (`/api/auth/mobile-oauth/*`). In Google Cloud and Meta developer consoles, add this redirect URI:
-
-`https://www.digitproperties.com/api/auth/mobile-oauth/callback`
-
-(also add the non-www host if you use `NEXTAUTH_URL=https://digitproperties.com`).
+Mobile Google/Facebook sign-in uses an HTTPS bridge on the website (`/api/auth/mobile-oauth/*`). The bridge authorizes against the provider redirect URIs already registered for web sign-in (`/api/auth/callback/google`, `/api/auth/callback/facebook`); those routes detect the app's signed `state` and deep-link back into the app, so no extra console setup is needed.
 
 Apple Sign-In is available on iOS 13+ without extra env vars.
 
