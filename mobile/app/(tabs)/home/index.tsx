@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, RefreshControl, ActivityIndicator, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { useAppSafeArea } from '../../../lib/safe-area';
@@ -116,50 +116,67 @@ export default function HomeScreen() {
   // the app's geocode endpoint, then bias the feed (same near* params as web).
   // Every async step is bounded — a jammed location provider (e.g. stalled
   // Play services) must never leave the feed stuck on "Finding homes near you".
-  useEffect(() => {
-    let cancelled = false;
+  const mounted = useRef(true);
+  useEffect(() => () => {
+    mounted.current = false;
+  }, []);
+
+  const detectLocation = useCallback(async () => {
     const timeout = <T,>(p: Promise<T>, ms: number) =>
       Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-    (async () => {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          if (!cancelled) setLocDenied(true);
-          return;
-        }
-        setLocating(true);
-        // Last-known is instant and usually close enough for suburb-level bias.
-        let pos = await timeout(Location.getLastKnownPositionAsync(), 5000).catch(() => null);
-        if (!pos) {
-          pos = await timeout(
-            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-            10000
-          );
-        }
-        const r = await timeout(
-          fetch(
-            getApiUrl('geocode', { lat: String(pos.coords.latitude), lon: String(pos.coords.longitude) })
-          ),
-          8000
-        );
-        const d = await r.json();
-        const loc: NearLocation | null =
-          d && (d.city || d.state || d.suburb)
-            ? { suburb: d.suburb, city: d.city, state: d.state }
-            : null;
-        if (cancelled) return;
-        nearRef.current = loc;
-        setNearLoc(loc);
-      } catch {
-        if (!cancelled) setLocDenied(true);
-      } finally {
-        if (!cancelled) setLocating(false);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        if (mounted.current) setLocDenied(true);
+        return;
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
+      setLocating(true);
+      setLocDenied(false);
+      // Last-known is instant and usually close enough for suburb-level bias.
+      let pos = await timeout(Location.getLastKnownPositionAsync(), 5000).catch(() => null);
+      if (!pos) {
+        pos = await timeout(
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          10000
+        );
+      }
+      const r = await timeout(
+        fetch(
+          getApiUrl('geocode', { lat: String(pos.coords.latitude), lon: String(pos.coords.longitude) })
+        ),
+        8000
+      );
+      const d = await r.json();
+      const loc: NearLocation | null =
+        d && (d.city || d.state || d.suburb)
+          ? { suburb: d.suburb, city: d.city, state: d.state }
+          : null;
+      if (!mounted.current) return;
+      nearRef.current = loc;
+      setNearLoc(loc);
+    } catch {
+      if (mounted.current) setLocDenied(true);
+    } finally {
+      if (mounted.current) setLocating(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void detectLocation();
+  }, [detectLocation]);
+
+  // "Tap to enable location" actually re-requests permission — if Android
+  // won't show the prompt again, send the user to app settings instead.
+  const enableLocation = useCallback(async () => {
+    const { status, canAskAgain } = await Location.requestForegroundPermissionsAsync();
+    if (status === 'granted') {
+      await detectLocation();
+      if (mounted.current && nearRef.current) loadPage(1, 'replace', nearRef.current);
+    } else if (mounted.current) {
+      setLocDenied(true);
+      if (!canAskAgain) Linking.openSettings().catch(() => {});
+    }
+  }, [detectLocation, loadPage]);
 
   // Load once location resolution settles (or is skipped) — the first feed
   // fetch waits for the geocode so "near you" ordering applies from the start.
@@ -295,7 +312,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
       ) : locDenied ? (
-        <Pressable style={styles.nearRow} onPress={refresh} accessibilityLabel="Enable location">
+        <Pressable style={styles.nearRow} onPress={enableLocation} accessibilityLabel="Enable location">
           <Ionicons name="location-outline" size={14} color={colors.primary} />
           <Text style={styles.nearText}>Show homes near you — tap to enable location</Text>
         </Pressable>

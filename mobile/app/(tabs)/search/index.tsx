@@ -51,14 +51,17 @@ export default function SearchScreen() {
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    if (typeof params.q === 'string') {
-      setQ(params.q);
-      setSubmitted(params.q);
-    }
-    if (params.listingType === 'sale' || params.listingType === 'rent' || params.listingType === 'joint_venture') {
-      setListingType(params.listingType);
-    }
-    if (typeof params.state === 'string') setStateFilter(params.state);
+    // Navigation is authoritative — clear filters when the new URL omits them,
+    // otherwise e.g. "See all" after a city tag keeps the stale state filter.
+    const nextQ = typeof params.q === 'string' ? params.q : '';
+    setQ(nextQ);
+    setSubmitted(nextQ);
+    setListingType(
+      params.listingType === 'sale' || params.listingType === 'rent' || params.listingType === 'joint_venture'
+        ? params.listingType
+        : 'all'
+    );
+    setStateFilter(typeof params.state === 'string' ? params.state : '');
   }, [params.q, params.listingType, params.state]);
 
   const fetchPage = useCallback(

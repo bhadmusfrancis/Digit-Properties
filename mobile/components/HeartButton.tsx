@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -28,7 +28,10 @@ export function HeartButton({ listingId, size = 22, light }: Props) {
     } catch {
       /* web / unsupported */
     }
-    await toggleSaved(listingId);
+    const result = await toggleSaved(listingId);
+    if (result.saved === null) {
+      Alert.alert('Could not save home', result.error || 'Please try again.');
+    }
   };
 
   return (

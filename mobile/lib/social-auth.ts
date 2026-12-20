@@ -47,7 +47,7 @@ function oauthRedirectUri(): string {
   return AuthSession.makeRedirectUri({ scheme: 'digitproperties', path: 'auth/oauth' });
 }
 
-function decodeBase64Url(value: string): string {
+export function decodeBase64Url(value: string): string {
   const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
   const pad = normalized.length % 4 === 0 ? '' : '='.repeat(4 - (normalized.length % 4));
   return globalThis.atob(normalized + pad);

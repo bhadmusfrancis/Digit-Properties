@@ -39,6 +39,7 @@ export default function RootLayout() {
             <Stack.Screen name="auth/reset-password" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="auth/verify-required" />
             <Stack.Screen name="auth/verify-email" />
+            <Stack.Screen name="auth/oauth" options={{ animation: 'fade' }} />
             <Stack.Screen name="legal/terms" />
             <Stack.Screen name="legal/privacy" />
             <Stack.Screen name="support/index" />
