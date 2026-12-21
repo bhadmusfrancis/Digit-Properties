@@ -100,31 +100,38 @@ function buildMediaMergeMap(
   messages: ParsedChatMessage[],
   parseWhatsAppListingText: (t: string) => unknown
 ) {
+  const MAX_HOPS = 30;
+  const looksLikeCache = new Map<number, boolean>();
+  const looksLike = (i: number): boolean => {
+    const cached = looksLikeCache.get(i);
+    if (cached !== undefined) return cached;
+    const msg = messages[i];
+    const probe = msg.clean.length > 0 ? parseWhatsAppListingText(msg.clean) : null;
+    const result = probe
+      ? looksLikeListingFromClean(msg.clean, probe as { parsed: { price: number; bedrooms: number; area?: number } })
+      : false;
+    looksLikeCache.set(i, result);
+    return result;
+  };
+
   const mediaMergeMap = new Map<number, string[]>();
   for (let i = 0; i < messages.length; i++) {
     const m = messages[i];
-    if (!m.files.length) continue;
-    const probe = m.clean.length > 0 ? parseWhatsAppListingText(m.clean) : null;
-    const looksLike = probe
-      ? looksLikeListingFromClean(m.clean, probe as { parsed: { price: number; bedrooms: number; area?: number } })
-      : false;
-    if (looksLike) continue;
-    for (const c of [i - 1, i + 1]) {
-      const near = messages[c];
-      if (!near) continue;
-      if ((near.senderPhone ?? '') !== (m.senderPhone ?? '')) continue;
-      const nearProbe = near.clean.length > 0 ? parseWhatsAppListingText(near.clean) : null;
-      const nearLooksLike = nearProbe
-        ? looksLikeListingFromClean(
-            near.clean,
-            nearProbe as { parsed: { price: number; bedrooms: number; area?: number } }
-          )
-        : false;
-      if (!nearLooksLike) continue;
-      const prev = mediaMergeMap.get(c) ?? [];
-      mediaMergeMap.set(c, [...new Set([...prev, ...m.files])]);
-      break;
+    if (!m.files.length || looksLike(i)) continue;
+
+    // Nearest same-sender listing message in either direction, walking past
+    // same-sender non-listing messages (DM photo dump followed by a caption).
+    let target = -1;
+    for (let d = 1; d <= MAX_HOPS && target < 0; d++) {
+      for (const c of [i - d, i + d]) {
+        const near = messages[c];
+        if (!near || (near.senderPhone ?? '') !== (m.senderPhone ?? '')) continue;
+        if (looksLike(c)) target = c;
+      }
     }
+    if (target < 0) continue;
+    const prev = mediaMergeMap.get(target) ?? [];
+    mediaMergeMap.set(target, [...new Set([...prev, ...m.files])]);
   }
   return mediaMergeMap;
 }
@@ -147,6 +154,19 @@ async function main() {
   const sourceChat = path.join(sourceDir, 'chat.txt');
   const sourceSlug = slugFromChatDir(path.basename(sourceDir));
   const batchTag = `chat-source:${sourceSlug}`;
+  // "WhatsApp Chat - LIVE DM <phone>" folders hold 1:1 messages to the listener
+  // number — each listing is attributed to the sender's verified account.
+  const dmMode = /^live-dm-/.test(sourceSlug);
+  // Per-message outcomes for the listener's WhatsApp auto-reply (DM mode only).
+  const resultsPath = path.join(sourceDir, '_import-results.jsonl');
+  const appendResult = (r: Record<string, unknown>) => {
+    if (!dmMode || dryRun) return;
+    appendFileSync(
+      resultsPath,
+      JSON.stringify({ ts: new Date().toISOString(), ...r }) + '\n',
+      'utf8'
+    );
+  };
 
   console.log(`Source: ${sourceDir}`);
   console.log(`All chats: ${ALL_CHATS_PATH}`);
@@ -206,6 +226,12 @@ async function main() {
     }
     if (one.parsed.price <= 0) {
       skippedNoPrice++;
+      appendResult({
+        sentAt: msg.sentAt?.toISOString(),
+        senderPhone: msg.senderPhone,
+        status: 'no_price',
+        title: one.parsed.title,
+      });
       continue;
     }
     candidates.push(msg);
@@ -220,8 +246,8 @@ async function main() {
     const User = (await import('../src/models/User')).default;
     await mongoose.connect(mongoUri);
     const author = await User.findOne({ email: authorEmail.toLowerCase().trim() }).select('_id').lean();
-    if (author) {
-      const authorIndex = await buildAuthorImportDedupeIndex(author._id, Listing);
+    if (author || dmMode) {
+      const authorIndex = await buildAuthorImportDedupeIndex(dmMode ? null : author!._id, Listing);
       dedupeState = createChatImportDedupeState(canonicalFps, canonicalBodies, authorIndex);
       console.log(`Existing DB fingerprints (wa-fp): ${authorIndex.dbFps.size}`);
     }
@@ -229,6 +255,7 @@ async function main() {
   }
 
   const newMessages: ParsedChatMessage[] = [];
+  const pendingDupResults: { msg: ParsedChatMessage; fp: string; reason: string }[] = [];
   let skippedAlreadyInDb = 0;
   let skippedSimilarDup = 0;
   for (const msg of candidates) {
@@ -255,12 +282,18 @@ async function main() {
         } else {
           skippedSimilarDup++;
         }
+        pendingDupResults.push({
+          msg,
+          fp: listingFingerprint(msg.clean, msg.senderPhone),
+          reason: dup.reason,
+        });
         continue;
       }
     } else {
       const fp = listingFingerprint(msg.clean, msg.senderPhone);
       if (canonicalFps.has(fp)) {
         skippedAlreadyInDb++;
+        pendingDupResults.push({ msg, fp, reason: 'duplicate fingerprint (already imported)' });
         continue;
       }
     }
@@ -361,9 +394,69 @@ async function main() {
     process.exit(1);
   }
 
-  if (!dedupeState && author) {
-    const authorIndex = await buildAuthorImportDedupeIndex(author._id, Listing);
+  // DM folders: resolve each sender's phone to a verified user account.
+  type SenderUser = { _id: unknown; email?: string; name?: string; role?: string };
+  const senderUserByPhone = new Map<string, SenderUser>();
+  let normalizePhoneFn: ((p: string) => string) | null = null;
+  if (!dryRun && dmMode) {
+    const { normalizePhone } = await import('../src/lib/phone-verify');
+    normalizePhoneFn = normalizePhone;
+    const users = await User.find({
+      phone: { $exists: true, $ne: null },
+      phoneVerifiedAt: { $ne: null },
+    })
+      .select('_id phone email name role')
+      .lean();
+    for (const u of users) {
+      const p = (u as { phone?: string }).phone;
+      if (!p) continue;
+      const key = normalizePhone(p);
+      if (!senderUserByPhone.has(key)) senderUserByPhone.set(key, u as SenderUser);
+    }
+    console.log(`DM mode: ${senderUserByPhone.size} verified phone account(s) loaded`);
+  }
+
+  let listingEmailVarsFn:
+    | ((ref: { id: string; slug?: string | null; title?: string }) => { listingUrl: string })
+    | null = null;
+  if (!dryRun && dmMode) {
+    const { listingEmailVars } = await import('../src/lib/listing-email-link');
+    listingEmailVarsFn = listingEmailVars;
+  }
+
+  if (!dedupeState && (author || dmMode)) {
+    const authorIndex = await buildAuthorImportDedupeIndex(dmMode ? null : author!._id, Listing);
     dedupeState = createChatImportDedupeState(canonicalFps, canonicalBodies, authorIndex);
+  }
+
+  // Report duplicates back for the sender's WhatsApp auto-reply, linking to the
+  // existing listing when the fingerprint matches one already in Mongo.
+  if (!dryRun && dmMode && pendingDupResults.length) {
+    const fpTags = pendingDupResults.map((d) => `wa-fp:${d.fp}`);
+    const existing = await Listing.find({ tags: { $in: fpTags } })
+      .select('_id title slug tags')
+      .lean();
+    const existingByFp = new Map<string, { title: string; url?: string }>();
+    for (const row of existing) {
+      const r = row as { _id: unknown; title?: string; slug?: string; tags?: string[] };
+      const fp = (r.tags ?? []).find((t) => t.startsWith('wa-fp:'))?.slice('wa-fp:'.length);
+      if (!fp) continue;
+      existingByFp.set(fp, {
+        title: r.title || 'Property listing',
+        url: listingEmailVarsFn?.({ id: String(r._id), slug: r.slug, title: r.title }).listingUrl,
+      });
+    }
+    for (const d of pendingDupResults) {
+      const hit = existingByFp.get(d.fp);
+      appendResult({
+        sentAt: d.msg.sentAt?.toISOString(),
+        senderPhone: d.msg.senderPhone,
+        status: 'duplicate',
+        reason: d.reason,
+        title: hit?.title,
+        url: hit?.url,
+      });
+    }
   }
 
   const uploadCache = new Map<string, { url: string; public_id: string; kind: 'image' | 'video' }>();
@@ -423,6 +516,12 @@ async function main() {
 
     if (parsed.price <= 0) {
       logSkip('price missing or zero', parsed.title || titleHint);
+      appendResult({
+        sentAt: msg.sentAt?.toISOString(),
+        senderPhone: msg.senderPhone,
+        status: 'no_price',
+        title: parsed.title,
+      });
       continue;
     }
 
@@ -442,6 +541,12 @@ async function main() {
       if (dup.skip) {
         duplicates++;
         console.warn(`  duplicate: ${(parsed.title || titleHint).slice(0, 55)} — ${dup.reason}`);
+        appendResult({
+          sentAt: msg.sentAt?.toISOString(),
+          senderPhone: msg.senderPhone,
+          status: 'duplicate',
+          reason: dup.reason,
+        });
         continue;
       }
       fp = dup.fp;
@@ -458,6 +563,7 @@ async function main() {
         'whatsapp-chat-import',
         batchTag,
         fpTag,
+        ...(dmMode && msg.senderPhone ? [`wa-sender:${msg.senderPhone.replace(/\D/g, '')}`] : []),
         ...(hasMedia ? [] : ['wa-no-media']),
         ...(tsTag ? [tsTag] : []),
       ]),
@@ -556,6 +662,11 @@ async function main() {
       contactSource: payload.contactSource,
     };
 
+    const senderUser =
+      dmMode && normalizePhoneFn && msg.senderPhone
+        ? senderUserByPhone.get(normalizePhoneFn(msg.senderPhone))
+        : undefined;
+
     const seoCreate = prepareListingFieldsForSeo({
       title: payloadWithMedia.title,
       description: payloadWithMedia.description,
@@ -574,7 +685,7 @@ async function main() {
       area: payloadWithMedia.area,
       amenities: payloadWithMedia.amenities,
     });
-    await Listing.create({
+    const createdListing = await Listing.create({
       ...payloadWithMedia,
       description: seoCreate.description,
       ...(seoCreate.originalDescription
@@ -587,13 +698,39 @@ async function main() {
         title: payloadWithMedia.title,
         location: payloadWithMedia.location,
       }),
-      createdBy: author!._id,
+      createdBy: senderUser?._id ?? author!._id,
       createdByType: 'user',
       viewCount: 0,
     });
     created++;
     messagesCreated.push(msg);
     appendMessageToAllChats(msg.full);
+    appendResult({
+      sentAt: msg.sentAt?.toISOString(),
+      senderPhone: msg.senderPhone,
+      status: 'created',
+      title: payloadWithMedia.title,
+      url: listingEmailVarsFn?.({
+        id: String(createdListing._id),
+        slug: createdListing.slug,
+        title: payloadWithMedia.title,
+      }).listingUrl,
+    });
+    // Alert the sender that their WhatsApp upload is live — never the fallback admin.
+    if (dmMode && senderUser && senderUser.role !== 'admin' && senderUser.email) {
+      try {
+        const { sendChatUploadListingEmail } = await import('../src/lib/email');
+        await sendChatUploadListingEmail({
+          to: String(senderUser.email),
+          name: String(senderUser.name || ''),
+          listingTitle: payloadWithMedia.title,
+          listingId: String(createdListing._id),
+          listingSlug: createdListing.slug,
+        });
+      } catch (e) {
+        console.warn('  chat-upload email failed:', e instanceof Error ? e.message : e);
+      }
+    }
     if (dedupeState) markChatImportAccepted(dedupeState, fp, clean, mergedFiles);
     console.log(
       `  ok: "${payloadWithMedia.title.slice(0, 55)}..." (${missing.length ? `missing ${missing.length}` : 'ok'}${seoCreate.originalDescription ? '; rewritten' : ''}${hadUploadedMedia ? '' : '; no-media'}${msg.senderPhone ? '' : '; no-phone'}) [${created}/${newMessages.length}]`

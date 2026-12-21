@@ -31,7 +31,9 @@ const TYPE_PILLS = [
 export default function SearchScreen() {
   const { top: insetTop } = useAppSafeArea();
   const router = useRouter();
-  const params = useLocalSearchParams<{ listingType?: string; q?: string; state?: string }>();
+  // `state` is a reserved param in React Navigation — routes pass it as `st`.
+  const params = useLocalSearchParams<{ listingType?: string; q?: string; st?: string; state?: string }>();
+  const paramSt = typeof params.st === 'string' ? params.st : typeof params.state === 'string' ? params.state : '';
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q : '');
   const [submitted, setSubmitted] = useState(typeof params.q === 'string' ? params.q : '');
   const [listingType, setListingType] = useState(
@@ -39,7 +41,7 @@ export default function SearchScreen() {
       ? params.listingType
       : 'all'
   );
-  const [stateFilter, setStateFilter] = useState(typeof params.state === 'string' ? params.state : '');
+  const [stateFilter, setStateFilter] = useState(paramSt);
   const [listings, setListings] = useState<ListingCardItem[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -61,8 +63,8 @@ export default function SearchScreen() {
         ? params.listingType
         : 'all'
     );
-    setStateFilter(typeof params.state === 'string' ? params.state : '');
-  }, [params.q, params.listingType, params.state]);
+    setStateFilter(paramSt);
+  }, [params.q, params.listingType, paramSt]);
 
   const fetchPage = useCallback(
     async (nextPage: number, replace: boolean) => {
@@ -124,7 +126,7 @@ export default function SearchScreen() {
                 params: {
                   ...(q.trim() ? { q: q.trim() } : {}),
                   ...(listingType !== 'all' ? { listingType } : {}),
-                  ...(stateFilter ? { state: stateFilter } : {}),
+                  ...(stateFilter ? { st: stateFilter } : {}),
                 },
               })
             }

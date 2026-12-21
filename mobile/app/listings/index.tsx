@@ -14,7 +14,7 @@ export default function ListingsRedirect() {
         params: {
           ...(listingType ? { listingType } : {}),
           ...(q ? { q } : {}),
-          ...(state ? { state } : {}),
+          ...(state ? { st: state } : {}),
         },
       }}
     />

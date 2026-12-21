@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppSafeArea } from '../../../lib/safe-area';
 import { useAuth } from '../../../contexts/AuthContext';
-import { getApiUrl } from '../../../lib/api';
+import { apiFetch } from '../../../lib/api';
 import { colors } from '../../../lib/theme';
 import { ListingCard } from '../../../components/ListingCard';
 import { ListingCardSkeleton } from '../../../components/ListingCardSkeleton';
@@ -25,7 +25,7 @@ export default function SavedScreen() {
       return;
     }
     try {
-      const res = await fetch(getApiUrl('saved'), { headers: { Authorization: `Bearer ${token}` } });
+      const res = await apiFetch('saved', { token });
       const data = await res.json();
       const rows = Array.isArray(data) ? data.filter((x: unknown) => x && typeof x === 'object' && '_id' in (x as object)) : [];
       setListings(rows);

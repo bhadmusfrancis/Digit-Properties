@@ -172,9 +172,13 @@ export type AuthorImportDedupeIndex = {
   listingBodies: string[];
 };
 
-/** Load fingerprint tags, attachment tags, and listing rows for pre-upload dedupe. */
+/**
+ * Load fingerprint tags, attachment tags, and listing rows for pre-upload dedupe.
+ * Pass authorId = null to dedupe across ALL chat-imported listings (DM imports,
+ * where each sender maps to a different account).
+ */
 export async function buildAuthorImportDedupeIndex(
-  authorId: unknown,
+  authorId: unknown | null,
   Listing: {
     find: (filter: Record<string, unknown>) => {
       select: (fields: string) => { lean: () => Promise<unknown[]> };
@@ -185,8 +189,10 @@ export async function buildAuthorImportDedupeIndex(
   const usedAttachments = new Set<string>();
   const listingBodies: string[] = [];
 
+  const authorFilter = authorId ? { createdBy: authorId } : {};
+
   const tagged = await Listing.find({
-    createdBy: authorId,
+    ...authorFilter,
     tags: 'whatsapp-chat-import',
   })
     .select('tags description')
@@ -204,7 +210,7 @@ export async function buildAuthorImportDedupeIndex(
   }
 
   const candidates = await Listing.find({
-    createdBy: authorId,
+    ...authorFilter,
     status: { $in: ['draft', 'active', 'paused', 'pending_approval'] },
   })
     .select('title description location images videos')

@@ -38,7 +38,8 @@ function Pill({ label, active, onPress }: { label: string; active: boolean; onPr
 export default function AlertsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ q?: string; state?: string; listingType?: string }>();
+  // `state` is a reserved param in React Navigation — routes pass it as `st`.
+  const params = useLocalSearchParams<{ q?: string; st?: string; state?: string; listingType?: string }>();
   const { token } = useAuth();
   const [alerts, setAlerts] = useState<SavedAlert[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +52,7 @@ export default function AlertsScreen() {
   );
   const [propertyType, setPropertyType] = useState<string | undefined>();
   const [state, setState] = useState<string | undefined>(
-    typeof params.state === 'string' ? params.state : undefined
+    typeof params.st === 'string' ? params.st : typeof params.state === 'string' ? params.state : undefined
   );
   const [city, setCity] = useState(typeof params.q === 'string' ? params.q : '');
   const [minPrice, setMinPrice] = useState('');

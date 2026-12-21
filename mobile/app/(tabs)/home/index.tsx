@@ -289,7 +289,7 @@ export default function HomeScreen() {
         contentContainerStyle={styles.cities}
       >
         {CITIES.map((c) => (
-          <Pressable key={c.label} style={styles.city} onPress={() => goSearch({ state: c.state })}>
+          <Pressable key={c.label} style={styles.city} onPress={() => goSearch({ st: c.state })}>
             <Ionicons name="location" size={16} color={colors.primary} />
             <Text style={styles.cityText}>{c.label}</Text>
           </Pressable>

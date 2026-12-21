@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, 
 import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
-import { getApiUrl } from '../../lib/api';
+import { apiFetch } from '../../lib/api';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { getListingCardImage } from '../../lib/listing-media';
 import { AppImage } from '../../components/AppImage';
@@ -114,16 +114,14 @@ export default function MyListingsScreen() {
   const load = useCallback(() => {
     if (!token) return;
     setLoading(true);
-    fetch(
-      getApiUrl('listings', {
+    apiFetch('listings', {
+      token,
+      params: {
         mine: '1',
         limit: String(PER_PAGE),
         page: String(page),
-      }),
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    )
+      },
+    })
       .then((r) => r.json())
       .then((d) => {
         const list = d.listings || [];
@@ -157,9 +155,9 @@ export default function MyListingsScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
-          fetch(getApiUrl('listings/' + id), {
+          apiFetch('listings/' + id, {
             method: 'DELETE',
-            headers: { Authorization: `Bearer ${token}` },
+            token,
           })
             .then((r) => {
               if (r.ok) {

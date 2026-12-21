@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getApiUrl } from '../lib/api';
+import { apiFetch } from '../lib/api';
 import { useAuth } from './AuthContext';
 
 type ToggleResult = { saved: boolean | null; error?: string };
@@ -36,9 +36,7 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
     }
     setLoading(true);
     try {
-      const res = await fetch(getApiUrl('saved'), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiFetch('saved', { token });
       const data = await res.json().catch(() => []);
       const list = Array.isArray(data) ? data : [];
       setSavedIds(new Set(list.map(listingIdFrom).filter((id): id is string => Boolean(id))));
@@ -72,12 +70,10 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       try {
-        const res = await fetch(getApiUrl('saved'), {
+        const res = await apiFetch('saved', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          token,
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ listingId: id }),
         });
         const data = await res.json().catch(() => ({}));

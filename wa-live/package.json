@@ -1,0 +1,17 @@
+{
+  "name": "wa-live-ingest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live WhatsApp group ingestion for Digit Properties chat-import pipeline",
+  "scripts": {
+    "listen": "node baileys-listener.mjs",
+    "waha": "node waha-webhook.mjs",
+    "import": "node run-import.mjs"
+  },
+  "dependencies": {
+    "baileys": "^7.2.4",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

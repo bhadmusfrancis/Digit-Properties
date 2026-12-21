@@ -996,6 +996,44 @@ export async function sendPaymentActivityEmail(params: {
   return { ok: result.ok };
 }
 
+/** Notify a user that a listing they WhatsApp'd to the intake number is live on their account. */
+export async function sendChatUploadListingEmail(params: {
+  to: string;
+  name: string;
+  listingTitle: string;
+  listingId: string;
+  listingSlug?: string | null;
+}): Promise<{ ok: boolean }> {
+  const link = listingEmailVars({
+    id: params.listingId,
+    slug: params.listingSlug,
+    title: params.listingTitle,
+  });
+  const vars = {
+    name: params.name || 'there',
+    appName: APP_NAME,
+    appUrl: APP_URL,
+    ...link,
+  };
+  const t = await getEmailTemplate('chat_upload_listing');
+  const subject = t?.subject
+    ? applyTemplate(t.subject, vars)
+    : `[${APP_NAME}] Your WhatsApp listing is live: ${link.listingTitle}`;
+  const body = t?.body
+    ? applyTemplate(t.body, vars)
+    : `
+    <p>Hi ${vars.name},</p>
+    <p>Your listing <strong>${link.listingTitle}</strong> was received on WhatsApp and published to your ${APP_NAME} account.</p>
+    ${listingLinkParagraph(link.listingUrl, { editUrl: link.listingEditUrl })}`;
+  const result = await sendEmail({
+    to: params.to,
+    subject,
+    html: wrapBody('Listing published from WhatsApp', body),
+  });
+  if (!result.ok) console.error('[email] sendChatUploadListingEmail failed for', params.to, result.error);
+  return { ok: result.ok };
+}
+
 /** Send a single test email to ADMIN_EMAIL. Returns detailed result for admin diagnostics. */
 export async function sendTestEmail(): Promise<{
   ok: boolean;

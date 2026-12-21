@@ -35,7 +35,7 @@ export function signToken(payload: Omit<TokenPayload, 'iat' | 'exp'>): string {
   return `${header}.${payloadB64}.${base64UrlEncode(signature)}`;
 }
 
-export function verifyToken(token: string): TokenPayload | null {
+export function verifyToken(token: string, opts?: { ignoreExpiry?: boolean }): TokenPayload | null {
   try {
     const secret = process.env.NEXTAUTH_SECRET;
     if (!secret) return null;
@@ -48,7 +48,7 @@ export function verifyToken(token: string): TokenPayload | null {
     if (base64UrlEncode(signature) !== sigB64) return null;
     const raw = base64UrlDecode(payloadB64).toString('utf8');
     const data = JSON.parse(raw) as TokenPayload;
-    if (data.exp && data.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!opts?.ignoreExpiry && data.exp && data.exp < Math.floor(Date.now() / 1000)) return null;
     return data;
   } catch {
     return null;

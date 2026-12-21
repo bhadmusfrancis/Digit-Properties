@@ -13,6 +13,15 @@ export function getApiUrl(path: string, params?: Record<string, string>): string
   return `${base}?${search}`;
 }
 
+type UnauthorizedHandler = () => void;
+
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/** AuthContext registers this so a 401 on an authed call can clear the session. */
+export function setUnauthorizedHandler(fn: UnauthorizedHandler | null): void {
+  unauthorizedHandler = fn;
+}
+
 export async function apiFetch(
   path: string,
   options: RequestInit & { token?: string | null; params?: Record<string, string> } = {}
@@ -21,7 +30,9 @@ export async function apiFetch(
   const url = getApiUrl(path, params);
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  return fetch(url, { ...init, headers });
+  const res = await fetch(url, { ...init, headers });
+  if (res.status === 401 && token) unauthorizedHandler?.();
+  return res;
 }
 
 export { API_URL };
