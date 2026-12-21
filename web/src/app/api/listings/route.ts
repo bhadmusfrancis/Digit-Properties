@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { PipelineStage } from 'mongoose';
+import { Types, type PipelineStage } from 'mongoose';
 import { getSession } from '@/lib/get-session';
 import { dbConnect } from '@/lib/db';
 import Listing, { type IListing } from '@/models/Listing';
@@ -74,7 +74,13 @@ export async function GET(req: Request) {
       if (!session?.user?.id) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
-      filter = { createdBy: session.user.id };
+      // $match inside aggregate() never casts strings — a bare string id would
+      // match nothing while countDocuments() (which casts) still sees the rows.
+      filter = {
+        createdBy: Types.ObjectId.isValid(session.user.id)
+          ? new Types.ObjectId(session.user.id)
+          : session.user.id,
+      };
     } else {
       filter = { status: LISTING_STATUS.ACTIVE };
     }
