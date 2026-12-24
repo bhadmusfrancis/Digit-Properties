@@ -23,17 +23,34 @@ export function getClientIdentifier(req: Request): string {
   return 'unknown';
 }
 
-/** Consume one attempt for this request. Returns allowed: false if over limit (with retryAfter seconds). */
-export function consumeRateLimit(req: Request, prefix: string): { allowed: boolean; retryAfter?: number } {
+/**
+ * Consume one attempt for this request. Returns allowed: false if over limit (with retryAfter seconds).
+ * In-memory per warm instance — best-effort throttle, not a hard guarantee (distributed traffic
+ * still needs an edge/WAF layer). Store is swept when it grows past a cap so crawlers rotating
+ * IPs cannot exhaust serverless memory.
+ */
+export function consumeRateLimit(
+  req: Request,
+  prefix: string,
+  opts?: { windowMs?: number; maxAttempts?: number }
+): { allowed: boolean; retryAfter?: number } {
+  const windowMs = opts?.windowMs ?? WINDOW_MS;
+  const maxAttempts = opts?.maxAttempts ?? MAX_ATTEMPTS;
   const key = getKey(getClientIdentifier(req), prefix);
   const now = Date.now();
+  if (store.size > 20000) {
+    for (const [k, v] of store) {
+      if (now >= v.resetAt) store.delete(k);
+    }
+    if (store.size > 20000) store.clear();
+  }
   let entry = store.get(key);
   if (!entry || now >= entry.resetAt) {
-    entry = { count: 1, resetAt: now + WINDOW_MS };
+    entry = { count: 1, resetAt: now + windowMs };
     store.set(key, entry);
     return { allowed: true };
   }
-  if (entry.count >= MAX_ATTEMPTS) {
+  if (entry.count >= maxAttempts) {
     return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) };
   }
   entry.count += 1;

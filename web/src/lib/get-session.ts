@@ -23,5 +23,9 @@ export async function getSession(request: Request): Promise<Session | null> {
       };
     }
   }
+  // Anonymous traffic (no Bearer, no session cookie) — skip the NextAuth pipeline.
+  if (!/session-token/.test(request.headers.get('cookie') ?? '')) {
+    return null;
+  }
   return getServerSession(authOptions);
 }

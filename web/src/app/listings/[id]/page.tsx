@@ -1,6 +1,8 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
+import type { Session } from 'next-auth';
+import { cookies } from 'next/headers';
 import { authOptions } from '@/lib/auth-options';
 import { canViewListingOnSite, isListingPendingApprovalHidden } from '@/lib/listing-access';
 import { ListingLocationMap } from '@/components/listings/ListingLocationMap';
@@ -57,11 +59,46 @@ import { resolveListingPublicSegment } from '@/lib/resolve-listing';
 import { canUserEditListing } from '@/lib/listing-edit-window';
 import { isListingIndexable } from '@/lib/seo/listing-indexability';
 
+/** Per-instance cache for the similar-listings aggregation (full-collection $addFields/$sort). */
+const SIMILAR_CACHE_TTL_MS = 5 * 60 * 1000;
+const SIMILAR_CACHE_MAX = 2000;
+const similarAggCache = new Map<string, { docs: Record<string, unknown>[]; exp: number }>();
+
+function similarAggCacheGet(key: string): Record<string, unknown>[] | undefined {
+  const hit = similarAggCache.get(key);
+  if (hit && Date.now() < hit.exp) return hit.docs;
+  if (hit) similarAggCache.delete(key);
+  return undefined;
+}
+
+function similarAggCacheSet(key: string, docs: Record<string, unknown>[]): void {
+  if (similarAggCache.size >= SIMILAR_CACHE_MAX) {
+    const now = Date.now();
+    for (const [k, v] of similarAggCache) {
+      if (now >= v.exp) similarAggCache.delete(k);
+    }
+    if (similarAggCache.size >= SIMILAR_CACHE_MAX) similarAggCache.clear();
+  }
+  similarAggCache.set(key, { docs, exp: Date.now() + SIMILAR_CACHE_TTL_MS });
+}
+
+/**
+ * Skip the NextAuth JWT/session pipeline when the request carries no session
+ * cookie — anonymous traffic (incl. crawlers) is the common case for this page.
+ */
+async function getSessionIfAuthenticated(): Promise<Session | null> {
+  const store = await cookies();
+  if (!store.has('next-auth.session-token') && !store.has('__Secure-next-auth.session-token')) {
+    return null;
+  }
+  return getServerSession(authOptions);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   try {
     const { id } = await params;
     await dbConnect();
-    const session = await getServerSession(authOptions);
+    const session = await getSessionIfAuthenticated();
     let resolved;
     try {
       resolved = await resolveListingPublicSegment(id);
@@ -184,7 +221,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   await dbConnect();
   void User; // Ensure User model is registered for populate
-  const session = await getServerSession(authOptions);
+  const session = await getSessionIfAuthenticated();
 
   let resolved;
   try {
@@ -238,7 +275,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     const currentCity = listing.location?.city ?? '';
     const currentState = listing.location?.state ?? '';
     const listingIdOid = new mongoose.Types.ObjectId(listingId);
-    const similarAgg = await Listing.aggregate([
+    const similarCacheKey = `page-similar:${listingId}`;
+    let similarAgg = similarAggCacheGet(similarCacheKey);
+    if (!similarAgg) {
+      similarAgg = await Listing.aggregate([
       {
         $match: {
           _id: { $ne: listingIdOid },
@@ -314,7 +354,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           ],
         },
       },
-    ]).exec();
+      ]).exec();
+      similarAggCacheSet(similarCacheKey, similarAgg);
+    }
     const similarListings = similarAgg.map((doc: Record<string, unknown>) => {
       const createdByDoc = Array.isArray(doc.createdByDoc) ? doc.createdByDoc[0] : null;
       const cb = createdByDoc && typeof createdByDoc === 'object' ? createdByDoc : null;

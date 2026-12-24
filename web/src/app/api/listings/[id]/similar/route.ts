@@ -8,9 +8,26 @@ import { canViewListingOnSite } from '@/lib/listing-access';
 import mongoose from 'mongoose';
 import { shapePublicCreatedBy } from '@/lib/verification';
 import { LISTING_MARKET_AVAILABLE_FIELD } from '@/lib/listing-proximity-sort';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 24;
+
+/** Per-instance cache for the similar-listings aggregation (full-collection $addFields/$sort). */
+const SIMILAR_CACHE_TTL_MS = 5 * 60 * 1000;
+const SIMILAR_CACHE_MAX = 2000;
+const similarCache = new Map<string, { payload: { listings: SimilarListingItem[]; hasMore: boolean }; exp: number }>();
+
+function similarCacheSet(key: string, payload: { listings: SimilarListingItem[]; hasMore: boolean }) {
+  if (similarCache.size >= SIMILAR_CACHE_MAX) {
+    const now = Date.now();
+    for (const [k, v] of similarCache) {
+      if (now >= v.exp) similarCache.delete(k);
+    }
+    if (similarCache.size >= SIMILAR_CACHE_MAX) similarCache.clear();
+  }
+  similarCache.set(key, { payload, exp: Date.now() + SIMILAR_CACHE_TTL_MS });
+}
 
 type SimilarListingItem = {
   _id: string;
@@ -38,6 +55,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const rl = consumeRateLimit(req, 'listings-similar', { windowMs: 60_000, maxAttempts: 30 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+      );
+    }
     const { id } = await params;
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: 'Invalid listing ID' }, { status: 400 });
@@ -64,6 +88,13 @@ export async function GET(
     ) {
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
     }
+
+    const cacheKey = `${id}:${skip}:${limit}`;
+    const cached = similarCache.get(cacheKey);
+    if (cached && Date.now() < cached.exp) {
+      return NextResponse.json(cached.payload);
+    }
+    if (cached) similarCache.delete(cacheKey);
 
     const currentCity = (current.location as { city?: string })?.city ?? '';
     const currentState = (current.location as { state?: string })?.state ?? '';
@@ -206,7 +237,9 @@ export async function GET(
       };
     });
 
-    return NextResponse.json({ listings, hasMore });
+    const payload = { listings, hasMore };
+    similarCacheSet(cacheKey, payload);
+    return NextResponse.json(payload);
   } catch (e) {
     console.error('[listings/[id]/similar]', e);
     return NextResponse.json({ error: 'Failed to load similar listings' }, { status: 500 });

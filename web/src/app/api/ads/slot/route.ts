@@ -11,12 +11,20 @@ import {
   userAdPlacementsForSlot,
 } from '@/lib/ad-placements';
 import { shapePublicCreatedBy, USER_PUBLIC_BADGE_FIELDS } from '@/lib/verification';
+import { consumeRateLimit } from '@/lib/rate-limit';
 import mongoose from 'mongoose';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   try {
+    const rl = consumeRateLimit(req, 'ads-slot', { windowMs: 60_000, maxAttempts: 60 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+      );
+    }
     const { searchParams } = new URL(req.url);
     const placement = normalizeAdPlacement(searchParams.get('placement') || 'home_featured');
     if (!isValidAdPlacement(placement)) {
